@@ -46,6 +46,13 @@ async def analyze_scan(payload: ScanRequest, user: User = Depends(get_current_us
 
     result = analyze_front_side(front_lm, side_lm,
                                 payload.reported_height_cm, payload.gender)
+    if not result.measurements_cm:
+        reason = (
+            result.quality_issues[0]
+            if result.quality_issues
+            else "Front view not usable - ensure your full upper body is clearly visible"
+        )
+        raise HTTPException(status_code=422, detail=reason)
 
     saved = False
     if payload.save_to_clone and result.measurements_cm:

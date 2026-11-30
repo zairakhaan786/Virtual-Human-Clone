@@ -69,12 +69,14 @@ def analyze_front_side(front_frames: list[list], side_frames: list[list],
     chest_w = _chest_width(front) * 100 * scale
 
     # depth from SIDE view (z axis = depth). Fall back to anthropometric
-    # ratios when side view missing (clearly flagged in confidence).
+    # ratios when side view missing or monocular Z depth is too flat.
     if side is not None:
-        chest_d = _depth_at(side, side[L_SHOULDER][1]) * 100 * scale
-        waist_d = _depth_at(side, (side[L_HIP][1] + side[L_SHOULDER][1]) / 2) * 100 * scale
-        hip_d = _depth_at(side, side[L_HIP][1]) * 100 * scale
-
+        raw_chest_d = _depth_at(side, side[L_SHOULDER][1]) * 100 * scale
+        raw_waist_d = _depth_at(side, (side[L_HIP][1] + side[L_SHOULDER][1]) / 2) * 100 * scale
+        raw_hip_d = _depth_at(side, side[L_HIP][1]) * 100 * scale
+        chest_d = raw_chest_d if raw_chest_d >= chest_w * 0.35 else chest_w * _DEPTH_RATIO["chest"]
+        waist_d = raw_waist_d if raw_waist_d >= waist_w * 0.35 else waist_w * _DEPTH_RATIO["waist"]
+        hip_d = raw_hip_d if raw_hip_d >= hip_w * 0.35 else hip_w * _DEPTH_RATIO["hip"]
     else:
         # average human depth ratios relative to width (anthropometric surveys)
         chest_d = chest_w * _DEPTH_RATIO["chest"]
@@ -129,13 +131,25 @@ _CORRECTION = {
 
 def _robust_median_frame(frames: list[list], issues: list[str], label: str):
     """Per-coordinate median across accepted frames."""
+    if not frames:
+        return None
     valid = []
+    reasons: list[str] = []
+    soft_warnings: set[str] = set()
     for f in frames:
-        q, reason = _frame_quality(f)
+        q, reason = _frame_quality(f, label)
         if q >= 0.5:
             valid.append(f)
+            if reason:
+                soft_warnings.add(reason)
+        elif reason:
+            reasons.append(reason)
     if not valid:
+        if reasons:
+            issues.append(f"{label.title()} view rejected: {statistics.mode(reasons)}")
         return None
+    for warn in sorted(soft_warnings):
+        issues.append(f"{label.title()} view note: {warn}")
     if len(valid) < len(frames):
         issues.append(f"{len(frames) - len(valid)} of {len(frames)} {label} frames rejected by quality gate")
     n_points = len(valid[0])
@@ -150,15 +164,18 @@ def _robust_median_frame(frames: list[list], issues: list[str], label: str):
     ]
 
 
-def _frame_quality(landmarks: list) -> tuple[float, str]:
-    """Quality gate: visibility + A-pose + upright posture."""
+def _frame_quality(landmarks: list, label: str = "front") -> tuple[float, str]:
+    """Quality gate: visibility + posture. Adapts X-span and arm checks for side views."""
     if not landmarks or len(landmarks) < 33:
         return 0.0, "insufficient landmarks"
     vis = [p[3] for p in landmarks]
     key_vis = statistics.mean(vis[p] for p in
                               (L_SHOULDER, R_SHOULDER, L_HIP, R_HIP,
                                L_KNEE, R_KNEE, L_ANKLE, R_ANKLE))
-    if key_vis < 0.6:
+    upper_vis = statistics.mean(vis[p] for p in
+                                (L_SHOULDER, R_SHOULDER, L_HIP, R_HIP,
+                                 L_KNEE, R_KNEE))
+    if key_vis < 0.40 or (key_vis < 0.55 and upper_vis < 0.55):
         return 0.0, "body partially out of frame"
     ls, rs = landmarks[L_SHOULDER], landmarks[R_SHOULDER]
     lh, rh = landmarks[L_HIP], landmarks[R_HIP]
@@ -166,13 +183,18 @@ def _frame_quality(landmarks: list) -> tuple[float, str]:
     torso_h = abs(((ls[1] + rs[1]) / 2) - ((lh[1] + rh[1]) / 2))
     if torso_h <= 0:
         return 0.0, "torso not visible"
-    tilt = shoulder_dy / max(abs(ls[0] - rs[0]), 1e-6)
-    if tilt > 0.25:
-        return 0.0, "stand straight facing camera"
-    arm_spread = abs(landmarks[L_WRIST][1] - ls[1]) / max(torso_h, 1e-6)
-    if arm_spread < 0.4:
-        return 0.35, "raise arms slightly into an A-pose"
-    return min(1.0, key_vis), ""
+    if label == "front":
+        tilt = shoulder_dy / max(abs(ls[0] - rs[0]), 1e-6)
+        if tilt > 0.35:
+            return 0.0, "stand straight facing camera"
+        arm_spread = max(
+            abs(landmarks[L_WRIST][1] - ls[1]),
+            abs(landmarks[L_WRIST][0] - ls[0]),
+        ) / max(torso_h, 1e-6)
+        if arm_spread < 0.35:
+            return 0.55, "arms close to torso — raise slightly into an A-pose for best accuracy"
+    note = "ankles partially cropped" if min(vis[L_ANKLE], vis[R_ANKLE]) < 0.45 else ""
+    return min(1.0, max(key_vis, upper_vis)), note
 
 
 def _calibration_scale(median_frame: list, reported_height_cm: float) -> float:

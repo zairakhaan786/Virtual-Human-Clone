@@ -100,3 +100,61 @@ def test_confidence_scores_present():
     assert 0 < result.overall_confidence <= 1.0
     for key in ("chest_cm", "waist_cm", "hip_cm"):
         assert key in result.confidence
+
+
+def test_side_profile_overlapping_shoulders_accepted():
+    """True side view has shoulders nearly overlapping in X and depth in Z."""
+    front = [make_synthetic_frame() for _ in range(6)]
+    side_frame = make_synthetic_frame()
+    # Overlap left/right shoulders & hips in X, put chest depth along Z
+    side_frame[L_SHOULDER] = [-0.01, -0.45, -0.11, 0.9]
+    side_frame[R_SHOULDER] = [0.01, -0.46, 0.11, 0.9]
+    side_frame[L_HIP] = [-0.01, 0.0, -0.10, 0.9]
+    side_frame[R_HIP] = [0.01, 0.01, 0.10, 0.9]
+    result = analyze_front_side(front, [side_frame] * 6, 175)
+    assert result.measurements_cm["chest_cm"] > 70
+    assert result.measurements_cm["waist_cm"] > 55
+    assert all("Side view not detected" not in q for q in result.quality_issues)
+
+
+def test_partially_cropped_ankles_still_analyze():
+    frames = []
+    for _ in range(6):
+        f = make_synthetic_frame(visibility=0.9)
+        f[L_ANKLE][3] = 0.15
+        f[R_ANKLE][3] = 0.15
+        frames.append(f)
+    result = analyze_front_side(frames, [], 175)
+    assert "chest_cm" in result.measurements_cm
+    assert any("ankle" in q.lower() for q in result.quality_issues)
+
+
+async def test_scan_analyze_endpoint_and_422_on_unusable_frames(client):
+    from tests.conftest import register_and_login
+
+    hdr = await register_and_login(client)
+    bad = make_synthetic_frame(visibility=0.2)
+    fail_res = await client.post(
+        "/api/v1/scan/analyze",
+        json={"front_frames": [{"landmarks": bad}], "side_frames": [], "reported_height_cm": 175},
+        headers=hdr,
+    )
+    assert fail_res.status_code == 422
+    assert "detail" in fail_res.json()
+
+    good = make_synthetic_frame()
+    ok_res = await client.post(
+        "/api/v1/scan/analyze",
+        json={
+            "front_frames": [{"landmarks": good} for _ in range(6)],
+            "side_frames": [],
+            "reported_height_cm": 175,
+            "gender": "female",
+            "save_to_clone": True,
+        },
+        headers=hdr,
+    )
+    assert ok_res.status_code == 200, ok_res.text
+    body = ok_res.json()
+    assert body["saved_to_clone"] is True
+    assert body["measurements_cm"]["chest_cm"] > 60

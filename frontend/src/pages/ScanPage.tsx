@@ -148,6 +148,10 @@ function ScanTheater({ onClose }: { onClose: () => void }) {
                   setView(v);
                   setStage("scan");
                 }}
+                onSkipSide={() => {
+                  setSideFrames([]);
+                  setStage("height");
+                }}
               />
             )}
             {stage === "scan" && (
@@ -158,7 +162,7 @@ function ScanTheater({ onClose }: { onClose: () => void }) {
                   if (view === "front") {
                     setFrontFrames(frames);
                     toast.success("Front scan captured");
-                    setStage("select"); // next pick: side (front marked done)
+                    setStage("select"); // next pick: side or skip to height
                   } else {
                     setSideFrames(frames);
                     toast.success("Side scan captured");
@@ -172,6 +176,11 @@ function ScanTheater({ onClose }: { onClose: () => void }) {
                 key="height"
                 frontFrames={frontFrames}
                 sideFrames={sideFrames}
+                onRetake={() => {
+                  setFrontFrames([]);
+                  setSideFrames([]);
+                  setStage("select");
+                }}
                 onDone={(res) => {
                   setResult(res);
                   setStage("results");
@@ -198,9 +207,11 @@ function ScanTheater({ onClose }: { onClose: () => void }) {
 function ViewSelect({
   sideDone,
   onPick,
+  onSkipSide,
 }: {
   sideDone: boolean;
   onPick: (v: View) => void;
+  onSkipSide: () => void;
 }) {
   return (
     <motion.div
@@ -210,10 +221,14 @@ function ViewSelect({
       className="my-auto py-10"
     >
       <h2 className="font-display text-2xl md:text-3xl font-bold text-center tracking-tight">
-        Choose your <span className="neon-text">first view</span>
+        {sideDone ? (
+          <>Add optional <span className="neon-text">side view</span></>
+        ) : (
+          <>Choose your <span className="neon-text">first view</span></>
+        )}
       </h2>
       <p className="text-sm text-slate-400 text-center mt-2 mb-8">
-        {sideDone ? "Front captured — now the side view." : "Face the camera straight-on to begin."}
+        {sideDone ? "Front captured — capture a side profile or continue to height." : "Face the camera straight-on to begin."}
       </p>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-lg mx-auto">
         <ViewOption
@@ -235,10 +250,10 @@ function ViewSelect({
       </div>
       {sideDone && (
         <div className="text-center mt-6">
-          <button className="btn-secondary" onClick={() => onPick("side")}>
-            Skip side view <ChevronRight size={15} />
+          <button className="btn-secondary" onClick={onSkipSide}>
+            Continue with front view only <ChevronRight size={15} />
           </button>
-          <p className="text-xs text-slate-500 mt-2">…or tap Side view above to capture it</p>
+          <p className="text-xs text-slate-500 mt-2">…or tap Side view above to add side depth</p>
         </div>
       )}
     </motion.div>
@@ -308,12 +323,14 @@ function ScanStage({
   const lastVideoTimeRef = useRef<number>(-1);
   const latestResultRef = useRef<PoseLandmarkerResult | null>(null);
   const capturingRef = useRef(false);
+  const autoPausedRef = useRef(false);
 
   const [camError, setCamError] = useState<string | null>(null);
   const [errorHint, setErrorHint] = useState<string | null>(null);
   const [loadingModel, setLoadingModel] = useState(true);
   const [cues, setCues] = useState<QualityCues>({ bodyVisible: false, aPose: false });
   const [capturing, setCapturing] = useState(false);
+  const [autoPaused, setAutoPaused] = useState(false);
   const [progress, setProgress] = useState(0);
   // bumped by the Retry button -> remounts the init effect without a page reload
   const [attempt, setAttempt] = useState(0);
@@ -337,8 +354,8 @@ function ScanStage({
     const lms = res.landmarks[0];
     ctx.save();
     ctx.lineWidth = 2.5;
-    ctx.strokeStyle = "rgba(34,211,238,0.85)";
-    ctx.shadowColor = "rgba(34,211,238,0.9)";
+    ctx.strokeStyle = "rgba(56,189,248,0.85)";
+    ctx.shadowColor = "rgba(56,189,248,0.9)";
     ctx.shadowBlur = 8;
     ctx.beginPath();
     for (const [a, b] of POSE_CONNECTIONS) {
@@ -353,7 +370,7 @@ function ScanStage({
       const lm = lms[i];
       if ((lm.visibility ?? 1) < 0.4) continue;
       ctx.beginPath();
-      ctx.fillStyle = i === 0 ? "#f472b6" : "rgba(139,92,246,0.95)";
+      ctx.fillStyle = i === 0 ? "#38bdf8" : "rgba(59,130,246,0.95)";
       ctx.arc(lm.x * w, lm.y * h, i === 0 ? 5 : 3.2, 0, Math.PI * 2);
       ctx.fill();
     }
@@ -361,61 +378,84 @@ function ScanStage({
   }, []);
 
   // quality evaluation
-  const evaluateCues = useCallback((res: PoseLandmarkerResult | null): QualityCues => {
-    const lm = res?.landmarks?.[0];
-    if (!lm || lm.length < 33) return { bodyVisible: false, aPose: false };
-    const keyIdx = [0, 11, 12, 23, 24, 25, 26];
-    const visAvg =
-      keyIdx.reduce((s, i) => s + (lm[i]?.visibility ?? 0), 0) / keyIdx.length;
-    const ls = lm[11], rs = lm[12], lh = lm[23], rh = lm[24];
-    const lw = lm[15], rw = lm[16];
-    const shoulderW = ls && rs ? Math.abs(rs.x - ls.x) : 0;
-    const spread =
-      lw && rw && lh && rh
-        ? (Math.abs(lw.x - lh.x) + Math.abs(rw.x - rh.x)) / 2
-        : 0;
-    return {
-      bodyVisible: visAvg > 0.55,
-      aPose: shoulderW > 0 && spread > shoulderW * 0.95,
-    };
-  }, []);
+  const evaluateCues = useCallback(
+    (res: PoseLandmarkerResult | null): QualityCues => {
+      const lm = res?.landmarks?.[0];
+      if (!lm || lm.length < 33) return { bodyVisible: false, aPose: false };
+      const keyIdx = [0, 11, 12, 23, 24, 25, 26];
+      const visAvg =
+        keyIdx.reduce((s, i) => s + (lm[i]?.visibility ?? 0), 0) / keyIdx.length;
+      if (view === "side") {
+        return {
+          bodyVisible: visAvg > 0.45,
+          aPose: visAvg > 0.45,
+        };
+      }
+      const ls = lm[11], rs = lm[12], lh = lm[23], rh = lm[24];
+      const lw = lm[15], rw = lm[16];
+      const shoulderW = ls && rs ? Math.abs(rs.x - ls.x) : 0;
+      const spread =
+        lw && rw && lh && rh
+          ? (Math.abs(lw.x - lh.x) + Math.abs(rw.x - rh.x)) / 2
+          : 0;
+      return {
+        bodyVisible: visAvg > 0.45,
+        aPose: shoulderW > 0 && spread > shoulderW * 0.75,
+      };
+    },
+    [view]
+  );
 
   // capture burst
-  const runBurst = useCallback(async () => {
-    if (capturingRef.current) return;
-    capturingRef.current = true;
-    setCapturing(true);
-    setProgress(0);
-    const frames: Frame[] = [];
-    const interval = BURST_MS / FRAMES_PER_VIEW;
-    const startedAt = performance.now();
-    let lastPush = 0;
+  const runBurst = useCallback(
+    async (manual = false) => {
+      if (capturingRef.current) return;
+      if (manual) {
+        autoPausedRef.current = false;
+        setAutoPaused(false);
+      }
+      capturingRef.current = true;
+      setCapturing(true);
+      setProgress(0);
+      const frames: Frame[] = [];
+      const interval = BURST_MS / FRAMES_PER_VIEW;
+      const startedAt = performance.now();
+      let lastPush = 0;
 
-    await new Promise<void>((resolve) => {
-      const tick = () => {
-        const now = performance.now();
-        const wl = latestResultRef.current?.worldLandmarks?.[0];
-        if (wl && wl.length >= 33 && now - lastPush >= interval) {
-          frames.push(
-            Array.from(wl, (l) => [l.x, l.y, l.z, l.visibility ?? 1])
-          );
-          lastPush = now;
-          setProgress(Math.min(1, frames.length / FRAMES_PER_VIEW));
-        }
-        if (frames.length >= FRAMES_PER_VIEW) resolve();
-        else if (now - startedAt > BURST_MS + 1500) resolve(); // bail out gracefully
-        else rafRef.current = requestAnimationFrame(tick);
-      };
-      rafRef.current = requestAnimationFrame(tick);
-    });
+      await new Promise<void>((resolve) => {
+        const tick = () => {
+          const now = performance.now();
+          const wl = latestResultRef.current?.worldLandmarks?.[0];
+          if (wl && wl.length >= 33 && now - lastPush >= interval) {
+            frames.push(
+              Array.from(wl, (l) => [l.x, l.y, l.z, l.visibility ?? 1])
+            );
+            lastPush = now;
+            setProgress(Math.min(1, frames.length / FRAMES_PER_VIEW));
+          }
+          if (frames.length >= FRAMES_PER_VIEW) resolve();
+          else if (now - startedAt > BURST_MS + 1500) resolve(); // bail out gracefully
+          else rafRef.current = requestAnimationFrame(tick);
+        };
+        rafRef.current = requestAnimationFrame(tick);
+      });
 
-    capturingRef.current = false;
-    setCapturing(false);
+      capturingRef.current = false;
+      setCapturing(false);
 
-    if (frames.length >= 6) onComplete(frames);
-    else toast.error("Not enough clean frames — try again with better lighting");
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [onComplete]);
+      if (frames.length >= 6) {
+        onComplete(frames);
+      } else {
+        // Pause auto-trigger to avoid looping indefinitely when pose tracking is unstable
+        autoPausedRef.current = true;
+        setAutoPaused(true);
+        toast.error(
+          `Captured ${frames.length} clean frames (need 6). Adjust distance/lighting, then click Capture now.`
+        );
+      }
+    },
+    [onComplete]
+  );
 
   // auto-trigger when pose holds
   const holdCounterRef = useRef(0);
@@ -559,11 +599,11 @@ function ScanStage({
                   prev.bodyVisible !== q.bodyVisible || prev.aPose !== q.aPose ? q : prev
                 );
 
-                if (!capturingRef.current && q.bodyVisible && q.aPose) {
+                if (!capturingRef.current && !autoPausedRef.current && q.bodyVisible && q.aPose) {
                   holdCounterRef.current += 1;
                   if (holdCounterRef.current > 50) {
                     holdCounterRef.current = 0;
-                    void runBurst();
+                    void runBurst(false);
                   }
                 } else {
                   holdCounterRef.current = 0;
@@ -697,13 +737,13 @@ function ScanStage({
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex items-center gap-3">
             <div className="relative w-14 h-14">
               <svg viewBox="0 0 48 48" className="w-full h-full -rotate-90">
-                <circle cx="24" cy="24" r="19" fill="none" stroke="#241f3d" strokeWidth="4" />
+                <circle cx="24" cy="24" r="19" fill="none" stroke="#2c3645" strokeWidth="4" />
                 <circle
                   cx="24"
                   cy="24"
                   r="19"
                   fill="none"
-                  stroke="#22d3ee"
+                  stroke="#38bdf8"
                   strokeWidth="4"
                   strokeLinecap="round"
                   strokeDasharray={2 * Math.PI * 19}
@@ -722,12 +762,22 @@ function ScanStage({
       {/* quality cues */}
       <div className="flex flex-wrap justify-center gap-2.5 mt-5">
         <CuePill ok={cues.bodyVisible} label="Full body visible" hint="Step back until your whole body is framed" />
-        <CuePill ok={cues.aPose} label="A-pose detected" hint="Extend both arms outward, away from your hips" />
+        <CuePill
+          ok={cues.aPose}
+          label={view === "side" ? "Side profile ready" : "A-pose detected"}
+          hint={view === "side" ? "Stand sideways facing left or right" : "Extend both arms slightly away from your sides"}
+        />
       </div>
+
+      {autoPaused && !capturing && (
+        <p className="text-xs text-amber-300 text-center mt-3">
+          Auto-capture paused after a short burst — check your lighting/framing and click Capture now when ready.
+        </p>
+      )}
 
       {!capturing && !loadingModel && !camError && (
         <div className="text-center mt-5">
-          <button className="btn-primary" onClick={() => void runBurst()}>
+          <button className="btn-primary" onClick={() => void runBurst(true)}>
             <ScanLine size={15} /> Capture now
           </button>
         </div>
@@ -760,21 +810,36 @@ function CuePill({ ok, label, hint }: { ok: boolean; label: string; hint: string
 function HeightStage({
   frontFrames,
   sideFrames,
+  onRetake,
   onDone,
 }: {
   frontFrames: Frame[];
   sideFrames: Frame[];
+  onRetake: () => void;
   onDone: (res: AnalyzeResponse) => void;
 }) {
   const [height, setHeight] = useState("");
   const [gender, setGender] = useState("");
   const [saveToClone, setSaveToClone] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [analysisError, setAnalysisError] = useState<string | null>(null);
+
+  useEffect(() => {
+    api
+      .get<{ height_cm?: number | null; gender?: string | null }>("/clone/")
+      .then((res) => {
+        if (res.data.height_cm && !height) setHeight(String(res.data.height_cm));
+        if (res.data.gender && !gender) setGender(res.data.gender);
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const h = Number(height);
   const validH = height.trim() !== "" && Number.isFinite(h) && h >= 50 && h <= 260;
 
   const submit = async () => {
+    setAnalysisError(null);
     setSubmitting(true);
     try {
       const res = await api.post<AnalyzeResponse>("/scan/analyze", {
@@ -784,12 +849,23 @@ function HeightStage({
         gender: gender || null,
         save_to_clone: saveToClone,
       });
+      if (!res.data.measurements_cm || Object.keys(res.data.measurements_cm).length === 0) {
+        const msg =
+          res.data.quality_issues?.[0] ??
+          "Could not extract body measurements from these frames — adjust distance/lighting and retake.";
+        setAnalysisError(msg);
+        toast.error(msg);
+        setSubmitting(false);
+        return;
+      }
       onDone(res.data);
       if (!saveToClone && res.data.saved_to_clone === false) {
         toast.success("Analysis complete");
       }
     } catch (err) {
-      toast.error(errMessage(err, "Analysis failed — try rescanning"));
+      const msg = errMessage(err, "Analysis failed — try adjusting framing or retaking the scan");
+      setAnalysisError(msg);
+      toast.error(msg);
       setSubmitting(false);
     }
   };
@@ -872,22 +948,37 @@ function HeightStage({
           </span>
         </button>
 
-        <button className="btn-primary w-full" disabled={!validH || submitting} onClick={() => void submit()}>
-          {submitting ? (
-            <>
-              <motion.span
-                animate={{ rotate: 360 }}
-                transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
-                className="inline-block w-4 h-4 rounded-full border-2 border-white/70 border-t-transparent"
-              />
-              Analyzing…
-            </>
-          ) : (
-            <>
-              <Zap size={15} /> Analyze scan
-            </>
-          )}
-        </button>
+        {analysisError && (
+          <div
+            role="alert"
+            className="flex items-start gap-2.5 rounded-xl border border-red-400/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200"
+          >
+            <ShieldAlert size={15} className="shrink-0 text-red-400 mt-0.5" />
+            <span>{analysisError}</span>
+          </div>
+        )}
+
+        <div className="flex gap-3">
+          <button type="button" className="btn-secondary flex-1" onClick={onRetake} disabled={submitting}>
+            <RotateCcw size={14} /> Retake
+          </button>
+          <button className="btn-primary flex-[2]" disabled={!validH || submitting} onClick={() => void submit()}>
+            {submitting ? (
+              <>
+                <motion.span
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
+                  className="inline-block w-4 h-4 rounded-full border-2 border-white/70 border-t-transparent"
+                />
+                Analyzing…
+              </>
+            ) : (
+              <>
+                <Zap size={15} /> Analyze scan
+              </>
+            )}
+          </button>
+        </div>
       </div>
     </motion.div>
   );

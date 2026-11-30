@@ -93,6 +93,9 @@ api.interceptors.response.use(
 
 export function errMessage(err: unknown, fallback = "Something went wrong"): string {
   if (axios.isAxiosError(err)) {
+    if (!err.response) {
+      return "Cannot reach the backend server — verify the API is running and try again.";
+    }
     const detail = (err.response?.data as { detail?: unknown })?.detail;
     if (typeof detail === "string") return detail;
     if (Array.isArray(detail) && detail.length > 0) {
