@@ -1,10 +1,13 @@
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import toast, { Toaster } from "react-hot-toast";
 import axios from "axios";
 import {
+  AlertCircle,
   ArrowRight,
+  Eye,
+  EyeOff,
   Fingerprint,
   KeyRound,
   Loader2,
@@ -41,14 +44,16 @@ function Orb({ className, duration }: { className: string; duration: number }) {
 }
 
 export default function LoginPage() {
-  const { login, loginWithGoogle, sendOtp, verifyOtp } = useAuth();
+  const { user, loading, login, loginWithGoogle, sendOtp, verifyOtp } = useAuth();
   const navigate = useNavigate();
 
   const [mode, setMode] = useState<Mode>("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [totp, setTotp] = useState("");
   const [needsMfa, setNeedsMfa] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const [phone, setPhone] = useState("");
   const [otpCode, setOtpCode] = useState("");
@@ -56,8 +61,15 @@ export default function LoginPage() {
 
   const [busy, setBusy] = useState<"" | "login" | "google" | "send" | "verify">("");
 
+  useEffect(() => {
+    if (!loading && user) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [loading, user, navigate]);
+
   const onPasswordSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     setBusy("login");
     try {
       await login(email.trim(), password, needsMfa ? totp.trim() || undefined : undefined);
@@ -66,9 +78,13 @@ export default function LoginPage() {
     } catch (err) {
       if (isMfaRequired(err)) {
         setNeedsMfa(true);
-        toast.error("Enter your authenticator code to continue");
+        const msg = "Enter your 6-digit authenticator code to continue";
+        setFormError(msg);
+        toast.error(msg);
       } else {
-        toast.error(errMessage(err, "Invalid credentials"));
+        const msg = errMessage(err, "Invalid email or password");
+        setFormError(msg);
+        toast.error(msg);
       }
     } finally {
       setBusy("");
@@ -76,8 +92,11 @@ export default function LoginPage() {
   };
 
   const onSendOtp = async () => {
+    setFormError(null);
     if (!phone.trim()) {
-      toast.error("Enter your phone number first");
+      const msg = "Enter your phone number first";
+      setFormError(msg);
+      toast.error(msg);
       return;
     }
     setBusy("send");
@@ -86,7 +105,9 @@ export default function LoginPage() {
       setOtpSent(true);
       toast.success("Verification code sent");
     } catch (err) {
-      toast.error(errMessage(err, "Could not send code"));
+      const msg = errMessage(err, "Could not send code");
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setBusy("");
     }
@@ -94,24 +115,30 @@ export default function LoginPage() {
 
   const onVerifyOtp = async (e: FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     setBusy("verify");
     try {
       await verifyOtp(phone.trim(), otpCode.trim());
       toast.success("Welcome back");
       navigate("/dashboard", { replace: true });
     } catch (err) {
-      toast.error(errMessage(err, "Invalid code"));
+      const msg = errMessage(err, "Invalid code");
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setBusy("");
     }
   };
 
   const onGoogle = async () => {
+    setFormError(null);
     setBusy("google");
     try {
       await loginWithGoogle();
     } catch (err) {
-      toast.error(errMessage(err, "Could not start Google sign-in"));
+      const msg = errMessage(err, "Could not start Google sign-in");
+      setFormError(msg);
+      toast.error(msg);
       setBusy("");
     }
   };
@@ -122,9 +149,9 @@ export default function LoginPage() {
         position="top-center"
         toastOptions={{
           style: {
-            background: "rgba(19,16,36,0.92)",
+            background: "rgba(22, 28, 36, 0.94)",
             color: "#e2e8f0",
-            border: "1px solid rgba(139,92,246,0.35)",
+            border: "1px solid rgba(56, 189, 248, 0.35)",
             borderRadius: "14px",
             backdropFilter: "blur(12px)",
           },
@@ -175,7 +202,11 @@ export default function LoginPage() {
             ).map(({ id, label, icon: Icon }) => (
               <button
                 key={id}
-                onClick={() => setMode(id)}
+                type="button"
+                onClick={() => {
+                  setMode(id);
+                  setFormError(null);
+                }}
                 className={`relative flex items-center justify-center gap-2 py-2 rounded-lg text-sm font-semibold transition-colors ${
                   mode === id ? "text-white" : "text-slate-400 hover:text-slate-200"
                 }`}
@@ -193,6 +224,16 @@ export default function LoginPage() {
             ))}
           </div>
 
+          {formError && (
+            <div
+              role="alert"
+              className="mb-4 flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+              <span>{formError}</span>
+            </div>
+          )}
+
           {mode === "password" ? (
             <form onSubmit={onPasswordSubmit} className="space-y-4">
               <div>
@@ -206,7 +247,10 @@ export default function LoginPage() {
                     required
                     autoComplete="email"
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      if (formError) setFormError(null);
+                    }}
                     placeholder="you@example.com"
                     className="input-field pl-10"
                   />
@@ -220,14 +264,25 @@ export default function LoginPage() {
                 <div className="relative">
                   <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
                   <input
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     required
                     autoComplete="current-password"
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (formError) setFormError(null);
+                    }}
                     placeholder="Your password"
-                    className="input-field pl-10"
+                    className="input-field pl-10 pr-10"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-400 transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
                 </div>
               </div>
 

@@ -111,9 +111,9 @@ export function Sidebar() {
             <p className="text-[11px] text-slate-500 truncate">{user?.email ?? user?.phone}</p>
           </div>
           <button
-            onClick={() => {
-              logout();
-              navigate("/login");
+            onClick={async () => {
+              await logout();
+              navigate("/login", { replace: true });
             }}
             title="Sign out"
             className="text-slate-500 hover:text-red-400 transition-colors"

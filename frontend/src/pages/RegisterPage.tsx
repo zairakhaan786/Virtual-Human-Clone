@@ -1,8 +1,8 @@
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import toast, { Toaster } from "react-hot-toast";
-import { ArrowRight, Check, Loader2, Lock, Mail, ScanFace, User } from "lucide-react";
+import { AlertCircle, ArrowRight, Check, Eye, EyeOff, Loader2, Lock, Mail, ScanFace, User } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { errMessage } from "../api/client";
 
@@ -20,21 +20,32 @@ function strengthOf(pw: string): { score: number; label: string } {
 const BAR_COLORS = ["bg-red-500", "bg-red-400", "bg-amber-400", "bg-neon-amber", "bg-neon-green", "bg-neon-cyan"];
 
 export default function RegisterPage() {
-  const { register } = useAuth();
+  const { user, loading, register } = useAuth();
   const navigate = useNavigate();
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [consent, setConsent] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [formError, setFormError] = useState<string | null>(null);
 
   const strength = useMemo(() => strengthOf(password), [password]);
 
+  useEffect(() => {
+    if (!loading && user) {
+      navigate("/dashboard", { replace: true });
+    }
+  }, [loading, user, navigate]);
+
   const onSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    setFormError(null);
     if (!consent) {
-      toast.error("Please accept the data processing consent to continue");
+      const msg = "Please accept the data processing consent to continue";
+      setFormError(msg);
+      toast.error(msg);
       return;
     }
     setBusy(true);
@@ -48,7 +59,9 @@ export default function RegisterPage() {
       toast.success("Your clone is waking up");
       navigate("/dashboard", { replace: true });
     } catch (err) {
-      toast.error(errMessage(err, "Registration failed"));
+      const msg = errMessage(err, "Registration failed");
+      setFormError(msg);
+      toast.error(msg);
     } finally {
       setBusy(false);
     }
@@ -60,9 +73,9 @@ export default function RegisterPage() {
         position="top-center"
         toastOptions={{
           style: {
-            background: "rgba(19,16,36,0.92)",
+            background: "rgba(22, 28, 36, 0.94)",
             color: "#e2e8f0",
-            border: "1px solid rgba(139,92,246,0.35)",
+            border: "1px solid rgba(56, 189, 248, 0.35)",
             borderRadius: "14px",
             backdropFilter: "blur(12px)",
           },
@@ -103,6 +116,15 @@ export default function RegisterPage() {
         </div>
 
         <form onSubmit={onSubmit} className="glass p-7 md:p-8 space-y-4">
+          {formError && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-red-400/40 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-200"
+            >
+              <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+              <span>{formError}</span>
+            </div>
+          )}
           <div>
             <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5">
               Full name
@@ -131,7 +153,10 @@ export default function RegisterPage() {
                 required
                 autoComplete="email"
                 value={email}
-                onChange={(e) => setEmail(e.target.value)}
+                onChange={(e) => {
+                  setEmail(e.target.value);
+                  if (formError) setFormError(null);
+                }}
                 placeholder="you@example.com"
                 className="input-field pl-10"
               />
@@ -145,15 +170,26 @@ export default function RegisterPage() {
             <div className="relative">
               <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-500" />
               <input
-                type="password"
+                type={showPassword ? "text" : "password"}
                 required
                 minLength={8}
                 autoComplete="new-password"
                 value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  if (formError) setFormError(null);
+                }}
                 placeholder="Minimum 8 characters"
-                className="input-field pl-10"
+                className="input-field pl-10 pr-10"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword((v) => !v)}
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-sky-400 transition-colors"
+              >
+                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
             </div>
 
             {/* Strength meter */}

@@ -54,13 +54,26 @@ async function doRefresh(): Promise<string | null> {
   }
 }
 
+const SKIP_REFRESH_PATHS = [
+  "/auth/login",
+  "/auth/register",
+  "/auth/refresh",
+  "/auth/otp/",
+  "/auth/google",
+  "/auth/apple",
+  "/auth/me/mfa",
+  "/auth/me/password",
+];
+
 api.interceptors.response.use(
   (res) => res,
   async (error: AxiosError) => {
     const original = error.config as InternalAxiosRequestConfig & {
       _retried?: boolean;
     };
-    if (error.response?.status === 401 && original && !original._retried) {
+    const reqUrl = original?.url ?? "";
+    const skipRefresh = SKIP_REFRESH_PATHS.some((p) => reqUrl.includes(p));
+    if (error.response?.status === 401 && original && !original._retried && !skipRefresh) {
       original._retried = true;
       refreshing = refreshing ?? doRefresh();
       const newToken = await refreshing.finally(() => {
@@ -70,7 +83,7 @@ api.interceptors.response.use(
         original.headers.Authorization = `Bearer ${newToken}`;
         return api(original);
       }
-      if (!location.pathname.startsWith("/login")) {
+      if (!location.pathname.startsWith("/login") && !location.pathname.startsWith("/register")) {
         window.location.href = "/login";
       }
     }
@@ -82,6 +95,13 @@ export function errMessage(err: unknown, fallback = "Something went wrong"): str
   if (axios.isAxiosError(err)) {
     const detail = (err.response?.data as { detail?: unknown })?.detail;
     if (typeof detail === "string") return detail;
+    if (Array.isArray(detail) && detail.length > 0) {
+      const first = detail[0] as { msg?: string; loc?: unknown[] };
+      if (first?.msg) {
+        const field = Array.isArray(first.loc) ? String(first.loc[first.loc.length - 1] ?? "") : "";
+        return field && field !== "body" ? `${field}: ${first.msg}` : first.msg;
+      }
+    }
   }
   return fallback;
 }

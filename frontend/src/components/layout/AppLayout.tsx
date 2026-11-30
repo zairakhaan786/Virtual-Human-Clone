@@ -10,9 +10,9 @@ export function AppLayout({ children }: { children: ReactNode }) {
         position="top-center"
         toastOptions={{
           style: {
-            background: "rgba(19,16,36,0.92)",
+            background: "rgba(22, 28, 36, 0.94)",
             color: "#e2e8f0",
-            border: "1px solid rgba(139,92,246,0.35)",
+            border: "1px solid rgba(56, 189, 248, 0.35)",
             borderRadius: "14px",
             backdropFilter: "blur(12px)",
           },
