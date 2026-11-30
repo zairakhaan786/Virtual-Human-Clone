@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+*.ses
+*.log
+
+# Env & secrets
+.env
+.env.local
+
+# Runtime data & encrypted uploads (keep tracked JSON datasets in backend/data/)
+backend/data/uploads/
+backend/data/chroma/
+uploads/
+*.db
+*.enc
+
+# Node & Expo Mobile
+node_modules/
+dist/
+*.local
+tsconfig.tsbuildinfo
+mobile/.expo/
+mobile/dist/
+mobile/ios/Pods/
+mobile/android/build/
+mobile/android/.gradle/
+mobile/android/local.properties
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
