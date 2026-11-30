@@ -833,10 +833,10 @@ function TrendViewer() {
                 type="monotone"
                 dataKey="value"
                 name={metric.replace(/_/g, " ")}
-                stroke="#22d3ee"
+                stroke="#38bdf8"
                 strokeWidth={2.5}
-                dot={{ r: 3.5, fill: "#8b5cf6", strokeWidth: 0 }}
-                activeDot={{ r: 5, fill: "#22d3ee" }}
+                dot={{ r: 3.5, fill: "#3b82f6", strokeWidth: 0 }}
+                activeDot={{ r: 5, fill: "#38bdf8" }}
               />
             </LineChart>
           </ResponsiveContainer>

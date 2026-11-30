@@ -103,7 +103,7 @@ export function Sidebar() {
           {theme === "dark" ? "Light mode" : "Dark mode"}
         </button>
         <div className="flex items-center gap-3 px-3.5 py-2">
-          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-fuchsia-500/60 to-neon-violet grid place-items-center text-sm font-bold">
+          <div className="w-8 h-8 rounded-full bg-gradient-to-br from-blue-600/80 to-sky-400/70 grid place-items-center text-sm font-bold text-white">
             {(user?.full_name ?? user?.email ?? "?")[0].toUpperCase()}
           </div>
           <div className="min-w-0 flex-1">

@@ -231,7 +231,7 @@ function StyleProfileTab() {
                 onClick={() => set({ budget_tier: tier })}
                 className={`py-1.5 rounded-lg text-xs font-semibold capitalize transition-colors ${
                   prefs.budget_tier === tier
-                    ? "bg-gradient-to-r from-neon-violet to-fuchsia-600 text-white shadow-glow"
+                    ? "bg-gradient-to-r from-blue-600 to-sky-500 text-white shadow-glow"
                     : "text-slate-400 hover:text-slate-200"
                 }`}
               >
@@ -361,7 +361,7 @@ function WardrobeTab() {
             >
               <div className="flex items-start justify-between gap-2 mb-2.5">
                 <span className="chip capitalize !px-2 !py-0.5">{item.category ?? "other"}</span>
-                {item.is_favorite && <Heart className="w-4 h-4 text-fuchsia-400 fill-fuchsia-400/40" />}
+                {item.is_favorite && <Heart className="w-4 h-4 text-sky-400 fill-sky-400/40" />}
               </div>
               <h3 className="font-display font-semibold text-sm truncate">{item.name}</h3>
               <p className="text-xs text-slate-500 truncate mt-0.5">
@@ -565,13 +565,13 @@ function AddWardrobeModal({ open, onClose, onSaved, saving, setSaving }: AddWard
           </div>
         </div>
 
-        <label className="flex items-center justify-between rounded-xl border border-edge bg-black/20 px-4 py-3 cursor-pointer hover:border-fuchsia-400/40 transition-colors">
+        <label className="flex items-center justify-between rounded-xl border border-edge bg-black/20 px-4 py-3 cursor-pointer hover:border-sky-400/40 transition-colors">
           <span className="text-sm text-slate-300">Mark as favorite</span>
           <input
             type="checkbox"
             checked={form.is_favorite}
             onChange={(e) => setField({ is_favorite: e.target.checked })}
-            className="w-4 h-4 accent-[#f472b6]"
+            className="w-4 h-4 accent-[#38bdf8]"
           />
         </label>
 
@@ -667,7 +667,7 @@ function RecommendationsTab() {
                 onClick={() => setOccasion(occ)}
                 className={`rounded-full border px-3 py-1.5 text-xs font-semibold capitalize transition-all active:scale-95 ${
                   occasion === occ
-                    ? "border-transparent text-white bg-gradient-to-r from-neon-violet to-fuchsia-600 shadow-glow"
+                    ? "border-transparent text-white bg-gradient-to-r from-blue-600 to-sky-500 shadow-glow"
                     : "chip hover:border-neon-violet/40"
                 }`}
               >
@@ -746,7 +746,7 @@ function RecommendationsTab() {
                 )}
                 {outfit.body_type_tip && (
                   <p className="mt-2 rounded-lg border border-edge/70 bg-black/20 px-3 py-2 text-xs text-slate-300 leading-relaxed">
-                    <Sparkles className="inline w-3 h-3 mr-1.5 -mt-0.5 text-fuchsia-400" />
+                    <Sparkles className="inline w-3 h-3 mr-1.5 -mt-0.5 text-sky-400" />
                     {outfit.body_type_tip}
                   </p>
                 )}
@@ -804,7 +804,7 @@ function RecommendationsTab() {
 
       {!result && !loadingRec && (
         <div className="glass flex flex-col items-center gap-3 py-16 text-center">
-          <Sparkles className="w-8 h-8 text-fuchsia-400" />
+          <Sparkles className="w-8 h-8 text-sky-400" />
           <p className="text-slate-400 max-w-sm">
             Pick an occasion, optionally share your location for weather-aware layers, then hit recommend.
           </p>
@@ -898,7 +898,7 @@ function BrandCompareTab() {
                 onClick={() => setCategory(c)}
                 className={`rounded-full border px-3 py-1 text-xs font-semibold capitalize ${
                   category === c
-                    ? "border-transparent bg-gradient-to-r from-neon-violet to-fuchsia-600 text-white"
+                    ? "border-transparent bg-gradient-to-r from-blue-600 to-sky-500 text-white"
                     : "chip hover:border-neon-violet/40"
                 }`}
               >
@@ -1157,8 +1157,8 @@ function BudgetAnalyticsTab() {
                   <XAxis dataKey="month" stroke="#94a3b8" fontSize={11} />
                   <YAxis stroke="#94a3b8" fontSize={11} />
                   <Tooltip />
-                  <Line type="monotone" dataKey="budget" stroke="#22d3ee" strokeWidth={2} name={`Budget (${symbol})`} />
-                  <Line type="monotone" dataKey="spent" stroke="#a855f7" strokeWidth={2} name={`Spent (${symbol})`} />
+                  <Line type="monotone" dataKey="budget" stroke="#38bdf8" strokeWidth={2} name={`Budget (${symbol})`} />
+                  <Line type="monotone" dataKey="spent" stroke="#60a5fa" strokeWidth={2} name={`Spent (${symbol})`} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
@@ -1176,7 +1176,7 @@ function BudgetAnalyticsTab() {
                   <XAxis dataKey="brand" stroke="#94a3b8" fontSize={10} />
                   <YAxis stroke="#94a3b8" fontSize={11} />
                   <Tooltip />
-                  <Bar dataKey="score" fill="#8b5cf6" radius={[6, 6, 0, 0]} name="Affinity Score" />
+                  <Bar dataKey="score" fill="#3b82f6" radius={[6, 6, 0, 0]} name="Affinity Score" />
                 </BarChart>
               </ResponsiveContainer>
             </div>

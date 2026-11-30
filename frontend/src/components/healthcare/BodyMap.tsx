@@ -103,13 +103,13 @@ export default function BodyMap({ highlight = [], onSelect }: BodyMapProps) {
       <svg viewBox="0 0 200 400" className="w-full max-w-[240px] select-none">
         <defs>
           <linearGradient id="bodyStroke" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#8b5cf6" />
-            <stop offset="55%" stopColor="#a78bfa" />
-            <stop offset="100%" stopColor="#22d3ee" />
+            <stop offset="0%" stopColor="#3b82f6" />
+            <stop offset="55%" stopColor="#60a5fa" />
+            <stop offset="100%" stopColor="#38bdf8" />
           </linearGradient>
           <radialGradient id="markerGlow">
-            <stop offset="0%" stopColor="#22d3ee" stopOpacity="0.9" />
-            <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
+            <stop offset="0%" stopColor="#38bdf8" stopOpacity="0.9" />
+            <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
           </radialGradient>
           <filter id="softGlow" x="-80%" y="-80%" width="260%" height="260%">
             <feGaussianBlur stdDeviation="2.5" result="blur" />
@@ -143,7 +143,7 @@ export default function BodyMap({ highlight = [], onSelect }: BodyMapProps) {
                     cx={pt.x}
                     cy={pt.y}
                     r={4.5}
-                    fill={isHi ? "#22d3ee" : "#8b5cf6"}
+                    fill={isHi ? "#38bdf8" : "#3b82f6"}
                     filter="url(#softGlow)"
                     animate={{ scale: [1, 1.25, 1] }}
                     transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
@@ -152,7 +152,7 @@ export default function BodyMap({ highlight = [], onSelect }: BodyMapProps) {
                 </>
               )}
               {!isHi && hovered === name && (
-                <circle cx={pt.x} cy={pt.y} r={7} fill="#8b5cf6" opacity={0.45} filter="url(#softGlow)" />
+                <circle cx={pt.x} cy={pt.y} r={7} fill="#3b82f6" opacity={0.45} filter="url(#softGlow)" />
               )}
               <circle cx={pt.x} cy={pt.y} r={11} fill="transparent" />
               {hovered === name && i === 0 && (
@@ -163,8 +163,8 @@ export default function BodyMap({ highlight = [], onSelect }: BodyMapProps) {
                     width={52}
                     height={17}
                     rx={8}
-                    fill="#131024"
-                    stroke="#8b5cf6"
+                    fill="#161c24"
+                    stroke="#38bdf8"
                     strokeWidth={0.8}
                     opacity={0.95}
                   />

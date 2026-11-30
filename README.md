@@ -130,9 +130,12 @@ npx tsc --noEmit
 
 ## Deployment
 
-- **Docker Compose**: `cd deployment && POSTGRES_PASSWORD=strong-password docker compose up -d --build` (serves nginx SPA on port `8080`, proxying `/api/` and `/assistant/` to FastAPI on `8000`).
-- **Render (Backend)**: Blueprint in `render.yaml` (`alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
-- **Vercel (Frontend)**: Configured via `vercel.json` and `frontend/vercel.json` (`frontend/dist` with SPA rewrites).
+- **Deployment Guide**: See `docs/deployment.md` for staging configuration, environment matrices, and internal mobile testing instructions (non-public deployment scope; official grey-and-blue branding).
+- **Local Production-Parity Staging**: `./deployment/start-local-staging.sh` serves built SPA (`http://127.0.0.1:4173`), FastAPI (`http://127.0.0.1:8000`), PostgreSQL 16, Redis, and ChromaDB (`./deployment/stop-local-staging.sh --clean` to stop).
+- **Docker Compose**: `cd deployment && POSTGRES_PASSWORD=strong-password docker compose up -d --build` (serves nginx SPA on port `8080`, proxying `/api/`, `/health`, and `/ready` to FastAPI on `8000`).
+- **Render (Backend)**: Blueprint in `render.yaml` (`PYTHON_VERSION=3.11.9`, persistent disk mount, `alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
+- **Vercel (Frontend)**: Configured via `vercel.json`, `frontend/vercel.json`, and `frontend/.env.example` (`frontend/dist` with SPA rewrites and security headers).
+- **Expo Mobile (Internal Testing)**: Configured via `mobile/eas.json` (`development` and `preview` internal profiles; no public store submission).
 
 ---
 

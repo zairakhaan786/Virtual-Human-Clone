@@ -48,13 +48,13 @@ const CATEGORY_ICONS: Record<string, typeof Activity> = {
 };
 
 const CATEGORY_COLORS: Record<string, string> = {
-  clone: "border-neon-violet/50 bg-neon-violet/10 text-neon-violet shadow-[0_0_14px_rgba(139,92,246,0.35)]",
-  weight: "border-neon-cyan/50 bg-neon-cyan/10 text-neon-cyan shadow-[0_0_14px_rgba(34,211,238,0.3)]",
+  clone: "border-blue-400/50 bg-blue-500/10 text-blue-400 shadow-[0_0_14px_rgba(59,130,246,0.35)]",
+  weight: "border-sky-400/50 bg-sky-400/10 text-sky-400 shadow-[0_0_14px_rgba(56,189,248,0.3)]",
   healthcare: "border-red-400/50 bg-red-400/10 text-red-400 shadow-[0_0_14px_rgba(248,113,113,0.3)]",
   health: "border-red-400/50 bg-red-400/10 text-red-400",
   fashion: "border-amber-300/50 bg-amber-300/10 text-amber-300",
   knowledge: "border-emerald-400/50 bg-emerald-400/10 text-emerald-400",
-  scan: "border-fuchsia-400/50 bg-fuchsia-400/10 text-fuchsia-400",
+  scan: "border-sky-300/50 bg-sky-300/10 text-sky-300",
 };
 
 function fmtDateTime(iso: string): string {
@@ -152,8 +152,8 @@ export default function TimelinePage() {
               onClick={() => setCategory(key)}
               className={`relative inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold border transition-all duration-200 active:scale-95 ${
                 active
-                  ? "border-transparent text-white bg-gradient-to-r from-neon-violet to-fuchsia-600 shadow-glow"
-                  : "chip hover:border-neon-violet/40 text-slate-300"
+                  ? "border-transparent text-white bg-gradient-to-r from-blue-600 to-sky-500 shadow-glow"
+                  : "chip hover:border-blue-400/40 text-slate-300"
               }`}
             >
               {label}
@@ -186,8 +186,8 @@ export default function TimelinePage() {
           {/* The glow line */}
           <div
             aria-hidden
-            className="absolute left-[7px] md:left-[11px] top-2 bottom-2 w-[2px] rounded-full bg-gradient-to-b from-neon-violet via-fuchsia-500/60 to-neon-cyan opacity-60"
-            style={{ boxShadow: "0 0 12px rgba(139,92,246,0.5)" }}
+            className="absolute left-[7px] md:left-[11px] top-2 bottom-2 w-[2px] rounded-full bg-gradient-to-b from-blue-500 via-slate-400/60 to-sky-400 opacity-60"
+            style={{ boxShadow: "0 0 12px rgba(59,130,246,0.5)" }}
           />
 
           <ul className="space-y-5">

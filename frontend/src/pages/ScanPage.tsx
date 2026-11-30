@@ -926,7 +926,7 @@ function ResultsStage({
           initial={{ scale: 0 }}
           animate={{ scale: 1 }}
           transition={{ type: "spring", stiffness: 260, damping: 16 }}
-          className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-neon-violet to-fuchsia-600 grid place-items-center shadow-glow"
+          className="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-br from-blue-600 to-sky-400 grid place-items-center shadow-glow"
         >
           <Sparkles size={28} className="text-white" />
         </motion.div>

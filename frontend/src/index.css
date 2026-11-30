@@ -26,7 +26,7 @@
     @apply bg-slate-100 text-slate-800;
   }
   ::selection {
-    background: rgba(139, 92, 246, 0.35);
+    background: rgba(59, 130, 246, 0.35);
     color: #fff;
   }
   h1, h2, h3, h4 {
@@ -48,56 +48,56 @@
 @layer components {
   /* True Apple-grade frosted glass: blur + saturation + hairline border */
   .glass {
-    background: rgba(19, 16, 36, 0.55);
+    background: rgba(22, 28, 36, 0.72);
     -webkit-backdrop-filter: saturate(180%) blur(24px);
     backdrop-filter: saturate(180%) blur(24px);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(148, 163, 184, 0.16);
     border-radius: 22px;
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.06),
-      0 12px 40px rgba(0, 0, 0, 0.35);
+      inset 0 1px 0 rgba(203, 213, 225, 0.08),
+      0 12px 40px rgba(0, 0, 0, 0.38);
   }
   html.light .glass {
-    background: rgba(255, 255, 255, 0.65);
-    border-color: rgba(15, 23, 42, 0.06);
+    background: rgba(255, 255, 255, 0.78);
+    border-color: rgba(15, 23, 42, 0.08);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.8),
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
       0 12px 40px rgba(15, 23, 42, 0.08);
   }
   .glass-hover {
     @apply transition-all duration-300;
   }
   .glass-hover:hover {
-    border-color: rgba(139, 92, 246, 0.45);
+    border-color: rgba(56, 189, 248, 0.45);
     transform: translateY(-2px);
     box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.08),
-      0 16px 48px rgba(139, 92, 246, 0.18);
+      inset 0 1px 0 rgba(203, 213, 225, 0.1),
+      0 16px 48px rgba(59, 130, 246, 0.18);
   }
   /* Translucent navigation bar (Apple.com style) */
   .nav-blur {
-    background: rgba(7, 5, 16, 0.72);
+    background: rgba(9, 12, 16, 0.78);
     -webkit-backdrop-filter: saturate(180%) blur(20px);
     backdrop-filter: saturate(180%) blur(20px);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid rgba(148, 163, 184, 0.14);
   }
   html.light .nav-blur {
-    background: rgba(255, 255, 255, 0.72);
-    border-bottom-color: rgba(15, 23, 42, 0.06);
+    background: rgba(255, 255, 255, 0.78);
+    border-bottom-color: rgba(15, 23, 42, 0.08);
   }
   .neon-text {
-    @apply bg-gradient-to-r from-neon-violet via-fuchsia-400 to-neon-cyan bg-clip-text text-transparent;
+    @apply bg-gradient-to-r from-blue-400 via-sky-300 to-cyan-400 bg-clip-text text-transparent;
   }
   .btn-primary {
     @apply relative inline-flex items-center justify-center gap-2 px-6 py-2.5 font-semibold text-sm
       text-white transition-all duration-200 active:scale-[0.97] disabled:opacity-40
-      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neon-cyan/60;
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/60;
     border-radius: 9999px;
-    background: linear-gradient(135deg, #8b5cf6 0%, #d946ef 100%);
-    box-shadow: 0 4px 20px rgba(139, 92, 246, 0.35), inset 0 1px 0 rgba(255,255,255,0.2);
+    background: linear-gradient(135deg, #2563eb 0%, #38bdf8 100%);
+    box-shadow: 0 4px 20px rgba(59, 130, 246, 0.35), inset 0 1px 0 rgba(255,255,255,0.2);
   }
   .btn-primary:hover {
-    box-shadow: 0 6px 28px rgba(139, 92, 246, 0.5), inset 0 1px 0 rgba(255,255,255,0.25);
+    box-shadow: 0 6px 28px rgba(56, 189, 248, 0.48), inset 0 1px 0 rgba(255,255,255,0.25);
     transform: translateY(-1px);
   }
   .btn-secondary {
@@ -124,8 +124,8 @@
     border: 1px solid rgba(255, 255, 255, 0.09);
   }
   .input-field:focus {
-    border-color: rgba(139, 92, 246, 0.55);
-    box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15);
+    border-color: rgba(56, 189, 248, 0.65);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18);
   }
   html.light .input-field {
     @apply bg-white text-slate-800;
@@ -149,9 +149,9 @@
 @layer utilities {
   .aurora-bg {
     background:
-      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(139, 92, 246, 0.16), transparent),
-      radial-gradient(ellipse 60% 45% at 85% 15%, rgba(34, 211, 238, 0.11), transparent),
-      radial-gradient(ellipse 55% 40% at 50% 110%, rgba(244, 114, 182, 0.09), transparent);
+      radial-gradient(ellipse 80% 50% at 20% -10%, rgba(59, 130, 246, 0.16), transparent),
+      radial-gradient(ellipse 60% 45% at 85% 15%, rgba(56, 189, 248, 0.12), transparent),
+      radial-gradient(ellipse 55% 40% at 50% 110%, rgba(148, 163, 184, 0.08), transparent);
   }
   .scanline {
     background: linear-gradient(

@@ -5,6 +5,8 @@
 | Task | Command |
 |---|---|
 | Start full stack | `cd deployment && docker compose up -d --build` |
+| Start local prod-parity staging | `./deployment/start-local-staging.sh` (web `:4173`, api `:8000`, Postgres `:5433`, Redis `:6380`, Chroma `:8001`) |
+| Stop local staging | `./deployment/stop-local-staging.sh --clean` |
 | Logs | `docker compose logs -f backend` |
 | DB shell | `docker compose exec postgres psql -U vhc` |
 | Local SQLite dev | `cd backend && DATABASE_URL="sqlite+aiosqlite:///./data/vhc_dev.db" ./venv/bin/uvicorn app.main:app --reload` |
@@ -22,8 +24,9 @@ Note: `init_db()` runs `create_all` only when `ENV` is not `production`/`prod`. 
 
 ## Health checks
 
-- Backend: `GET /health` → `{"status":"ok", "app":"Virtual Human Clone", "version":"1.0.0", "ai_enabled":...}`
+- Backend: `GET /health` → `{"status":"ok", "app":"Virtual Human Clone", "version":"1.0.0", "ai_enabled":...}` and `GET /ready` → checks `database`, `redis`, and `chroma`.
 - Postgres / Redis / Chroma: managed by compose healthchecks (`docker compose ps`)
+- Full staging/cloud deployment guide: see `docs/deployment.md`.
 
 ## Troubleshooting
 

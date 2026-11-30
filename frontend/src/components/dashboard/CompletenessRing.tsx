@@ -17,9 +17,9 @@ export function CompletenessRing({ value, size = 128 }: CompletenessRingProps) {
       <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id="ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#8b5cf6" />
-            <stop offset="55%" stopColor="#f472b6" />
-            <stop offset="100%" stopColor="#22d3ee" />
+            <stop offset="0%" stopColor="#2563eb" />
+            <stop offset="55%" stopColor="#60a5fa" />
+            <stop offset="100%" stopColor="#38bdf8" />
           </linearGradient>
         </defs>
         <circle
@@ -27,7 +27,7 @@ export function CompletenessRing({ value, size = 128 }: CompletenessRingProps) {
           cy={size / 2}
           r={r}
           fill="none"
-          stroke="#241f3d"
+          stroke="#2c3645"
           strokeWidth={stroke}
         />
         <motion.circle

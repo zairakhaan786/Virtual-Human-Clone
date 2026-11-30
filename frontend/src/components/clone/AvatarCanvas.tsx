@@ -79,8 +79,8 @@ function Figure({ p, garment }: { p: Partial<CloneProfile>; garment?: AvatarGarm
 
   const glass = (
     <meshStandardMaterial
-      color="#8b5cf6"
-      emissive="#4c1d95"
+      color="#3b82f6"
+      emissive="#1e3a8a"
       emissiveIntensity={0.55}
       transparent
       opacity={0.32}
@@ -225,7 +225,7 @@ function Figure({ p, garment }: { p: Partial<CloneProfile>; garment?: AvatarGarm
       {/* Ground glow disc */}
       <mesh position={[0, -0.02, 0]} rotation={[-Math.PI / 2, 0, 0]}>
         <ringGeometry args={[m.hipR * 1.6, m.hipR * 2.6, 48]} />
-        <meshBasicMaterial color="#8b5cf6" transparent opacity={0.12} side={THREE.DoubleSide} />
+        <meshBasicMaterial color="#38bdf8" transparent opacity={0.14} side={THREE.DoubleSide} />
       </mesh>
     </group>
   );
@@ -248,8 +248,8 @@ export default function AvatarCanvas({ profile, garment }: Props) {
           onCreated={({ gl }) => gl.setClearColor(0x000000, 0)}
         >
           <ambientLight intensity={0.5} />
-          <pointLight position={[3, 4, 3]} intensity={30} color="#8b5cf6" />
-          <pointLight position={[-3, 2, -2]} intensity={22} color="#22d3ee" />
+          <pointLight position={[3, 4, 3]} intensity={30} color="#3b82f6" />
+          <pointLight position={[-3, 2, -2]} intensity={22} color="#38bdf8" />
           <directionalLight position={[0, 5, 5]} intensity={0.6} />
           <Figure p={profile} garment={garment} />
           <OrbitControls

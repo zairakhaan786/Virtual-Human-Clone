@@ -411,7 +411,7 @@ function MessageBubble({ msg }: { msg: ChatMessage }) {
       className={`flex ${isUser ? "justify-end" : "justify-start"}`}
     >
       {!isUser && (
-        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-neon-violet to-fuchsia-600 grid place-items-center shrink-0 mr-2.5 mt-1 shadow-glow">
+        <div className="w-8 h-8 rounded-xl bg-gradient-to-br from-blue-600 to-sky-400 grid place-items-center shrink-0 mr-2.5 mt-1 shadow-glow">
           <Bot size={15} className="text-white" />
         </div>
       )}
@@ -419,7 +419,7 @@ function MessageBubble({ msg }: { msg: ChatMessage }) {
         <div
           className={`px-4 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap break-words ${
             isUser
-              ? "bg-gradient-to-br from-neon-violet to-fuchsia-600 text-white rounded-br-md shadow-glow"
+              ? "bg-gradient-to-br from-blue-600 to-sky-500 text-white rounded-br-md shadow-glow"
               : msg.failed
               ? "glass !border-red-400/40 text-red-300"
               : "glass text-slate-200 rounded-bl-md"

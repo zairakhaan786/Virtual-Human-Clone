@@ -104,7 +104,7 @@ const COLOR_CLASSES: Record<string, string> = {
   red: "text-red-400 bg-red-400/10 border-red-400/30",
   amber: "text-amber-300 bg-amber-300/10 border-amber-300/30",
   emerald: "text-emerald-400 bg-emerald-400/10 border-emerald-400/30",
-  fuchsia: "text-fuchsia-400 bg-fuchsia-400/10 border-fuchsia-400/30",
+  fuchsia: "text-sky-400 bg-sky-400/10 border-sky-400/30",
 };
 
 function fmtDate(iso: string): string {
@@ -246,7 +246,7 @@ export default function DashboardPage() {
             <div className="mt-4 rounded-xl bg-black/20 border border-edge/60 p-3 flex items-center gap-3">
               <div className="relative w-12 h-12 rounded-full overflow-hidden bg-gradient-to-br from-panel to-abyss border border-edge shrink-0">
                 <div className="absolute inset-x-[30%] top-[18%] bottom-0 rounded-t-full bg-gradient-to-b from-neon-violet/40 to-neon-cyan/20" />
-                <div className="absolute left-1/2 -translate-x-1/2 top-[22%] w-[38%] aspect-square rounded-full bg-fuchsia-400/40 blur-[1px]" />
+                <div className="absolute left-1/2 -translate-x-1/2 top-[22%] w-[38%] aspect-square rounded-full bg-sky-400/40 blur-[1px]" />
               </div>
               <div className="min-w-0">
                 <p className="text-sm font-semibold truncate">{clone.display_name ?? "Unnamed clone"}</p>
@@ -361,11 +361,11 @@ export default function DashboardPage() {
               <AreaChart data={data.weight_trend} margin={{ top: 6, right: 8, left: -18, bottom: 0 }}>
                 <defs>
                   <linearGradient id="weight-fill" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#8b5cf6" stopOpacity={0.45} />
-                    <stop offset="100%" stopColor="#22d3ee" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#3b82f6" stopOpacity={0.45} />
+                    <stop offset="100%" stopColor="#38bdf8" stopOpacity={0.02} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid stroke="#241f3d" strokeDasharray="3 6" vertical={false} />
+                <CartesianGrid stroke="#2c3645" strokeDasharray="3 6" vertical={false} />
                 <XAxis
                   dataKey="date"
                   tick={{ fill: "#64748b", fontSize: 11 }}
@@ -381,8 +381,8 @@ export default function DashboardPage() {
                 />
                 <Tooltip
                   contentStyle={{
-                    background: "rgba(19,16,36,0.94)",
-                    border: "1px solid rgba(139,92,246,0.35)",
+                    background: "rgba(22,28,36,0.95)",
+                    border: "1px solid rgba(59,130,246,0.35)",
                     borderRadius: 12,
                     fontSize: 12,
                   }}
@@ -392,11 +392,11 @@ export default function DashboardPage() {
                 <Area
                   type="monotone"
                   dataKey="weight_kg"
-                  stroke="#a78bfa"
+                  stroke="#60a5fa"
                   strokeWidth={2.5}
                   fill="url(#weight-fill)"
-                  dot={{ r: 3, fill: "#22d3ee", strokeWidth: 0 }}
-                  activeDot={{ r: 5, fill: "#22d3ee", stroke: "#8b5cf6", strokeWidth: 2 }}
+                  dot={{ r: 3, fill: "#38bdf8", strokeWidth: 0 }}
+                  activeDot={{ r: 5, fill: "#38bdf8", stroke: "#3b82f6", strokeWidth: 2 }}
                 />
               </AreaChart>
             </ResponsiveContainer>
@@ -406,7 +406,7 @@ export default function DashboardPage() {
         {/* AI insights */}
         <GlowCard delay={0.28}>
           <div className="flex items-center gap-2.5 mb-4">
-            <Sparkles className="w-[18px] h-[18px] text-fuchsia-400" />
+            <Sparkles className="w-[18px] h-[18px] text-sky-400" />
             <h2 className="font-display font-bold">AI insights</h2>
           </div>
           {data.ai_insights.length === 0 ? (
@@ -425,7 +425,7 @@ export default function DashboardPage() {
                       {insight.action && (
                         <button
                           onClick={() => navigate(insight.action)}
-                          className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-neon-violet hover:text-fuchsia-400 transition-colors"
+                          className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-blue-400 hover:text-sky-300 transition-colors"
                         >
                           Act on it <ArrowRight className="w-3 h-3" />
                         </button>

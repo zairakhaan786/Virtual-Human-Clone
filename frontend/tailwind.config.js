@@ -5,14 +5,14 @@ export default {
   theme: {
     extend: {
       colors: {
-        void: "#070510",
-        abyss: "#0c0a18",
-        panel: "#131024",
-        edge: "#241f3d",
+        void: "#090c10",
+        abyss: "#11161d",
+        panel: "#161c24",
+        edge: "#2c3645",
         neon: {
-          violet: "#8b5cf6",
-          cyan: "#22d3ee",
-          pink: "#f472b6",
+          violet: "#3b82f6",
+          cyan: "#38bdf8",
+          pink: "#60a5fa",
           amber: "#fbbf24",
           green: "#34d399",
         },
@@ -23,9 +23,9 @@ export default {
         mono: ["JetBrains Mono", "ui-monospace", "monospace"],
       },
       boxShadow: {
-        glow: "0 0 24px rgba(139,92,246,0.35)",
-        "glow-cyan": "0 0 24px rgba(34,211,238,0.30)",
-        glass: "inset 0 1px 0 rgba(255,255,255,0.06)",
+        glow: "0 0 24px rgba(59,130,246,0.35)",
+        "glow-cyan": "0 0 24px rgba(56,189,248,0.30)",
+        glass: "inset 0 1px 0 rgba(203,213,225,0.08)",
       },
       animation: {
         "pulse-slow": "pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite",

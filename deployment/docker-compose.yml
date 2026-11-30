@@ -27,13 +27,13 @@ services:
       retries: 5
 
   chroma:
-    image: chromadb/chroma:latest
+    image: chromadb/chroma:0.6.3
     volumes:
       - chromadata:/chroma/chroma
     environment:
       ANONYMIZED_TELEMETRY: "false"
     healthcheck:
-      test: ["CMD-SHELL", "curl -sf http://localhost:8000/api/v1/heartbeat || exit 1"]
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/api/v2/heartbeat || curl -sf http://localhost:8000/api/v1/heartbeat || exit 1"]
       interval: 15s
       timeout: 5s
       retries: 10
@@ -42,8 +42,15 @@ services:
     build:
       context: ../backend
       dockerfile: ../deployment/Dockerfile.backend
-    env_file: ../backend/.env
+    env_file:
+      - path: ../backend/.env
+        required: false
     environment:
+      ENV: ${ENV:-production}
+      DEBUG: ${DEBUG:-false}
+      SECRET_KEY: ${SECRET_KEY:-change-me-in-staging-at-least-32-characters-long}
+      ENCRYPTION_KEY: ${ENCRYPTION_KEY:-}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
       DATABASE_URL: postgresql+asyncpg://vhc:${POSTGRES_PASSWORD:-vhc}@postgres:5432/vhc
       REDIS_URL: redis://redis:6379/0
       CHROMA_HOST: chroma

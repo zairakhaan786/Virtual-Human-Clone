@@ -114,7 +114,7 @@ const CONFIGS: ResourceConfig[] = [
     slug: "conditions",
     label: "Conditions",
     icon: Stethoscope,
-    accent: "text-fuchsia-400 border-fuchsia-400/30 bg-fuchsia-400/10",
+    accent: "text-sky-400 border-sky-400/30 bg-sky-400/10",
     fields: [
       { key: "name", label: "Condition", type: "text", required: true, placeholder: "Hypertension" },
       { key: "icd_code", label: "ICD code", type: "text", placeholder: "I10" },
@@ -341,7 +341,7 @@ export default function KnowledgePage() {
               onClick={() => setTab(i)}
               className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold border transition-all duration-200 active:scale-95 ${
                 active
-                  ? "border-transparent text-white bg-gradient-to-r from-neon-violet to-fuchsia-600 shadow-glow"
+                  ? "border-transparent text-white bg-gradient-to-r from-blue-600 to-sky-500 shadow-glow"
                   : "chip hover:border-neon-violet/40"
               }`}
             >
@@ -456,7 +456,7 @@ export default function KnowledgePage() {
                     type="checkbox"
                     checked={checks[f.key] ?? false}
                     onChange={(e) => setChecks((c) => ({ ...c, [f.key]: e.target.checked }))}
-                    className="w-4 h-4 accent-[#8b5cf6]"
+                    className="w-4 h-4 accent-[#3b82f6]"
                   />
                 </label>
               );
@@ -482,7 +482,7 @@ export default function KnowledgePage() {
               <div key={f.key}>
                 <label className="block text-xs font-medium uppercase tracking-wider text-slate-500 mb-1.5">
                   {f.label}
-                  {f.required && <span className="text-fuchsia-400 ml-1">*</span>}
+                  {f.required && <span className="text-sky-400 ml-1">*</span>}
                 </label>
                 {f.type === "select" ? (
                   <select

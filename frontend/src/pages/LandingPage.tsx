@@ -111,7 +111,7 @@ export default function LandingPage() {
           transition={{ duration: 1, delay: 0.45, ease: [0.22, 1, 0.36, 1] }}
           className="relative max-w-3xl mx-auto mt-20"
         >
-          <div className="absolute -inset-10 bg-gradient-to-r from-neon-violet/25 via-fuchsia-500/15 to-neon-cyan/25 blur-3xl rounded-full pointer-events-none" />
+          <div className="absolute -inset-10 bg-gradient-to-r from-blue-600/25 via-slate-400/15 to-sky-400/25 blur-3xl rounded-full pointer-events-none" />
           <div className="glass relative p-2 rounded-[28px]">
             <div className="rounded-[22px] bg-gradient-to-b from-panel to-void p-8 md:p-10 border border-white/[0.04]">
               <div className="flex items-center justify-between mb-6">
@@ -134,9 +134,9 @@ export default function LandingPage() {
               </div>
               <div className="grid grid-cols-3 gap-3 md:gap-4">
                 {[
-                  { label: "Height", value: "178 cm", accent: "from-neon-violet to-fuchsia-500" },
-                  { label: "Body type", value: "Rectangle", accent: "from-neon-cyan to-blue-500" },
-                  { label: "Top size", value: "M · EU 50", accent: "from-neon-pink to-rose-500" },
+                  { label: "Height", value: "178 cm", accent: "from-blue-500 to-sky-400" },
+                  { label: "Body type", value: "Rectangle", accent: "from-sky-400 to-blue-500" },
+                  { label: "Top size", value: "M · EU 50", accent: "from-slate-300 to-sky-400" },
                   { label: "BMI", value: "23.4", accent: "from-emerald-400 to-teal-500" },
                   { label: "Resting HR", value: "62 bpm", accent: "from-amber-300 to-orange-500" },
                   { label: "Scan confidence", value: "94%", accent: "from-neon-violet to-neon-cyan" },
@@ -283,12 +283,12 @@ export default function LandingPage() {
               <svg viewBox="0 0 200 250" className="absolute inset-0 w-full h-full p-8 opacity-90">
                 <defs>
                   <linearGradient id="bodyGrad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#8b5cf6" />
-                    <stop offset="100%" stopColor="#22d3ee" />
+                    <stop offset="0%" stopColor="#3b82f6" />
+                    <stop offset="100%" stopColor="#38bdf8" />
                   </linearGradient>
                 </defs>
                 <g stroke="url(#bodyGrad)" strokeWidth="2.5" fill="none" strokeLinecap="round">
-                  <circle cx="100" cy="38" r="16" fill="rgba(139,92,246,0.15)" />
+                  <circle cx="100" cy="38" r="16" fill="rgba(59,130,246,0.16)" />
                   <path d="M100 54 L100 130" />
                   <path d="M60 72 L140 72" />
                   <path d="M60 72 L45 120" />

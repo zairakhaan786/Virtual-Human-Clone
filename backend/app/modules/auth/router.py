@@ -3,7 +3,7 @@ refresh-token rotation, session management, GDPR consent."""
 import base64
 import hashlib
 import uuid
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import httpx
 import pyotp
@@ -365,7 +365,12 @@ async def refresh(payload: RefreshRequest, request: Request,
     token_hash = hashlib.sha256(payload.refresh_token.encode()).hexdigest()
     result = await db.execute(select(RefreshToken).where(RefreshToken.token_hash == token_hash))
     row = result.scalar_one_or_none()
-    if not row or row.is_revoked or row.expires_at < datetime.utcnow():
+    expires_at = (
+        row.expires_at.astimezone(timezone.utc).replace(tzinfo=None)
+        if row and row.expires_at and row.expires_at.tzinfo is not None
+        else (row.expires_at if row else None)
+    )
+    if not row or row.is_revoked or (expires_at is not None and expires_at < datetime.utcnow()):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid refresh token")
     user_result = await db.execute(select(User).where(User.id == row.user_id))
     user = user_result.scalar_one_or_none()

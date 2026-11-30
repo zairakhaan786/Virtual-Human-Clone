@@ -181,8 +181,8 @@ function ProgressRing({ value }: { value: number }) {
         />
         <defs>
           <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#8b5cf6" />
-            <stop offset="100%" stopColor="#22d3ee" />
+            <stop offset="0%" stopColor="#3b82f6" />
+            <stop offset="100%" stopColor="#38bdf8" />
           </linearGradient>
         </defs>
       </svg>
@@ -660,14 +660,14 @@ export default function CloneProfilePage() {
           <div className="h-56 -ml-2">
             <ResponsiveContainer width="100%" height="100%">
               <LineChart data={historyData} margin={{ top: 6, right: 6, bottom: 0, left: -18 }}>
-                <CartesianGrid stroke="#241f3d" strokeDasharray="3 6" vertical={false} />
-                <XAxis dataKey="date" tick={{ fill: "#64748b", fontSize: 11 }} stroke="#241f3d" />
-                <YAxis yAxisId="w" tick={{ fill: "#8b5cf6aa", fontSize: 11 }} stroke="#241f3d" />
-                <YAxis yAxisId="t" orientation="right" tick={{ fill: "#22d3eeaa", fontSize: 11 }} stroke="#241f3d" />
+                <CartesianGrid stroke="#2c3645" strokeDasharray="3 6" vertical={false} />
+                <XAxis dataKey="date" tick={{ fill: "#64748b", fontSize: 11 }} stroke="#2c3645" />
+                <YAxis yAxisId="w" tick={{ fill: "#60a5fa", fontSize: 11 }} stroke="#2c3645" />
+                <YAxis yAxisId="t" orientation="right" tick={{ fill: "#38bdf8", fontSize: 11 }} stroke="#2c3645" />
                 <Tooltip
                   contentStyle={{
-                    background: "rgba(19,16,36,0.94)",
-                    border: "1px solid rgba(139,92,246,0.35)",
+                    background: "rgba(22,28,36,0.95)",
+                    border: "1px solid rgba(59,130,246,0.35)",
                     borderRadius: 12,
                     fontSize: 12,
                   }}
@@ -677,9 +677,9 @@ export default function CloneProfilePage() {
                   type="monotone"
                   dataKey="weight"
                   name="Weight kg"
-                  stroke="#8b5cf6"
+                  stroke="#3b82f6"
                   strokeWidth={2.5}
-                  dot={{ r: 3, fill: "#8b5cf6" }}
+                  dot={{ r: 3, fill: "#3b82f6" }}
                   connectNulls
                 />
                 <Line
@@ -687,7 +687,7 @@ export default function CloneProfilePage() {
                   type="monotone"
                   dataKey="waist"
                   name="Waist cm"
-                  stroke="#22d3ee"
+                  stroke="#38bdf8"
                   strokeWidth={2.5}
                   dot={{ r: 3, fill: "#22d3ee" }}
                   connectNulls

@@ -132,9 +132,9 @@ export default function LoginPage() {
       />
 
       {/* Floating gradient orbs — signature ambient layer */}
-      <Orb className="w-[420px] h-[420px] bg-neon-violet/20 top-[-120px] left-[-100px]" duration={16} />
-      <Orb className="w-[340px] h-[340px] bg-neon-cyan/15 bottom-[-80px] right-[-60px]" duration={19} />
-      <Orb className="w-[260px] h-[260px] bg-fuchsia-500/10 bottom-[10%] left-[12%]" duration={13} />
+      <Orb className="w-[420px] h-[420px] bg-blue-500/20 top-[-120px] left-[-100px]" duration={16} />
+      <Orb className="w-[340px] h-[340px] bg-sky-400/15 bottom-[-80px] right-[-60px]" duration={19} />
+      <Orb className="w-[260px] h-[260px] bg-slate-400/10 bottom-[10%] left-[12%]" duration={13} />
 
       <div className="relative z-10 w-full max-w-md">
         {/* Logo signature moment */}
@@ -145,9 +145,9 @@ export default function LoginPage() {
           className="flex flex-col items-center mb-8"
         >
           <motion.div
-            animate={{ boxShadow: ["0 0 24px rgba(139,92,246,0.45)", "0 0 44px rgba(34,211,238,0.5)", "0 0 24px rgba(139,92,246,0.45)"] }}
+            animate={{ boxShadow: ["0 0 24px rgba(59,130,246,0.45)", "0 0 44px rgba(56,189,248,0.5)", "0 0 24px rgba(59,130,246,0.45)"] }}
             transition={{ duration: 3.2, repeat: Infinity, ease: "easeInOut" }}
-            className="w-16 h-16 rounded-2xl bg-gradient-to-br from-neon-violet via-fuchsia-600 to-neon-cyan grid place-items-center"
+            className="w-16 h-16 rounded-2xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 grid place-items-center"
           >
             <ScanFace className="w-8 h-8 text-white" />
           </motion.div>

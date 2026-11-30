@@ -93,7 +93,7 @@ export default function RegisterPage() {
             initial={{ scale: 0.5, rotate: -12 }}
             animate={{ scale: 1, rotate: 0 }}
             transition={{ type: "spring", bounce: 0.45, duration: 0.8 }}
-            className="w-14 h-14 rounded-2xl bg-gradient-to-br from-neon-violet via-fuchsia-600 to-neon-cyan grid place-items-center shadow-glow"
+            className="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 via-blue-500 to-sky-400 grid place-items-center shadow-glow"
           >
             <ScanFace className="w-7 h-7 text-white" />
           </motion.div>
@@ -190,7 +190,7 @@ export default function RegisterPage() {
           >
             <span
               className={`mt-0.5 w-4.5 h-4.5 min-w-[18px] min-h-[18px] rounded-md grid place-items-center border transition-colors ${
-                consent ? "bg-gradient-to-br from-neon-violet to-fuchsia-600 border-transparent" : "border-slate-500"
+                consent ? "bg-gradient-to-br from-blue-600 to-sky-400 border-transparent" : "border-slate-500"
               }`}
             >
               {consent && <Check className="w-3 h-3 text-white" />}
