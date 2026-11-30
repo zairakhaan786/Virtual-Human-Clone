@@ -1,0 +1,94 @@
+name: vhc
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vhc
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-vhc}
+      POSTGRES_DB: vhc
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vhc"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  chroma:
+    image: chromadb/chroma:latest
+    volumes:
+      - chromadata:/chroma/chroma
+    environment:
+      ANONYMIZED_TELEMETRY: "false"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/api/v1/heartbeat || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: ../deployment/Dockerfile.backend
+    env_file: ../backend/.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://vhc:${POSTGRES_PASSWORD:-vhc}@postgres:5432/vhc
+      REDIS_URL: redis://redis:6379/0
+      CHROMA_HOST: chroma
+      CHROMA_PORT: 8000
+      UPLOAD_DIR: /data/uploads
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      chroma:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: ../deployment/Dockerfile.frontend
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+  # Nightly encrypted-uploads backup (retains 7 daily archives)
+  backups:
+    image: alpine:3.20
+    entrypoint: >
+      sh -c 'while true; do
+        ts=$$(date +%Y%m%d_%H%M);
+        tar czf /backups/uploads_$$ts.tar.gz /data/uploads 2>/dev/null;
+        find /backups -name "uploads_*.tar.gz" -mtime +7 -delete;
+        sleep 86400;
+      done'
+    volumes:
+      - uploads:/data/uploads:ro
+      - backupdata:/backups
+    depends_on:
+      - backend
+
+volumes:
+  pgdata:
+  redisdata:
+  chromadata:
+  uploads:
+  backupdata:
