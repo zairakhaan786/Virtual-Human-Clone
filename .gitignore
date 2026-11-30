@@ -20,11 +20,17 @@ uploads/
 *.db
 *.enc
 
-# Node
+# Node & Expo Mobile
 node_modules/
 dist/
 *.local
 tsconfig.tsbuildinfo
+mobile/.expo/
+mobile/dist/
+mobile/ios/Pods/
+mobile/android/build/
+mobile/android/.gradle/
+mobile/android/local.properties
 
 # OS / editor
 .DS_Store

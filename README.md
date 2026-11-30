@@ -27,14 +27,17 @@
 frontend/   React 18 + TypeScript + Vite + Tailwind CSS + Framer Motion
             Three.js 3D Avatar + Recharts Analytics + Interactive BodyMap
             Global CurrencyContext (INR / USD / EUR / GBP / CAD)
+mobile/     React Native + Expo (SDK 52) TypeScript client + native ios/ & android/ projects
+            Shares FastAPI /api/v1 auth & data, SecureStore tokens, device Camera/LiDAR detection
 backend/    FastAPI (async) + SQLAlchemy 2.0 + Alembic
             PostgreSQL (prod) or SQLite aiosqlite (local dev/tests)
             Redis cache/rate-limit (with in-memory fallback)
-            ChromaDB vector index + Fernet encrypted upload storage
+            ChromaDB vector index + Fernet encrypted upload storage (local or optional S3/R2)
             scikit-learn + XGBoost affordability ensemble + MediaPipe scan math
 deployment/ Dockerfiles (backend + nginx frontend), docker-compose, nginx.conf
 render.yaml Render Web Service + managed Postgres blueprint
 vercel.json Vercel SPA build + rewrite config
+docs/       Architecture & security audit documentation (`docs/security-audit.md`)
 ```
 
 ---
@@ -80,10 +83,12 @@ npm run dev
 
 | Variable | Purpose | Default / Notes |
 |---|---|---|
-| `ENV` | `development` \| `production` | `development` (`create_all` runs only outside prod) |
+| `ENV` | `development` \| `production` | `development` (`validate_production_secrets()` enforces strong keys in `production`) |
 | `DEBUG` | Enables `/docs` | `true` (set `false` in prod) |
-| `SECRET_KEY` | JWT signing key | Must be strong random value in prod |
-| `ENCRYPTION_KEY` | Fernet key for medical files | Required in prod |
+| `SECRET_KEY` | JWT signing key | Must be strong random value (`>= 32` chars) in prod |
+| `ENCRYPTION_KEY` | Fernet key for medical & face blobs | Required in prod |
+| `S3_BUCKET` / `S3_*` | Optional S3/R2 encrypted object storage | Client-side Fernet encryption before S3 upload |
+| `SENTRY_DSN` | Optional Sentry error tracking | Disabled when unset (`send_default_pii=False`) |
 | `DATABASE_URL` | Async DB connection string | `postgresql+asyncpg://...` or `sqlite+aiosqlite:///...` |
 | `REDIS_URL` | Redis cache & rate limits | Optional in dev (falls back to memory) |
 | `CHROMA_HOST` / `CHROMA_PORT` | ChromaDB vector store | Optional (graceful fallback if unreachable) |
@@ -95,7 +100,8 @@ npm run dev
 
 ## Key API Endpoints (`/api/v1`)
 
-- **Auth**: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`, `DELETE /auth/me`, `PATCH /auth/me/password`, `POST /auth/me/mfa/setup|verify`, `DELETE /auth/me/mfa`, `GET /auth/sessions`, `DELETE /auth/sessions/{id}`, `GET /auth/export`, `POST /auth/reindex`, `GET /auth/google`, `POST /auth/google/callback`
+- **Auth**: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`, `GET/PATCH /auth/me/consent`, `DELETE /auth/me`, `PATCH /auth/me/password`, `POST /auth/me/mfa/setup|verify`, `DELETE /auth/me/mfa`, `GET /auth/sessions`, `DELETE /auth/sessions/{id}`, `GET /auth/export`, `POST /auth/reindex`, `GET /auth/google`, `POST /auth/google/callback`, `POST /auth/apple/callback`
+- **System**: `GET /health`, `GET /ready` (PostgreSQL, Redis, ChromaDB readiness probe)
 - **Clone & Scan**: `GET/PATCH /clone/`, `GET /clone/measurements/history`, `GET /clone/size-recommendation`, `POST /clone/face-photo`, `POST /scan/process`, `POST /scan/process-image`
 - **Fashion Intelligence**: `GET/PUT /fashion/preferences`, `GET/POST /fashion/wardrobe`, `DELETE /fashion/wardrobe/{id}`, `GET /fashion/sizes`, `POST /fashion/outfit-recommendation`, `POST /fashion/styling-consultation`, `GET /fashion/currency/rates`, `GET /fashion/currency/convert`, `GET /fashion/brands/compare`, `POST /fashion/affordability`, `GET /fashion/analytics`, `POST /fashion/try-on`
 - **Healthcare**: `POST /healthcare/records`, `GET /healthcare/records`, `GET /healthcare/records/{id}`, `GET /healthcare/records/{id}/file`, `DELETE /healthcare/records/{id}`, `GET /healthcare/trends/{metric}`
@@ -114,6 +120,10 @@ cd backend
 # Frontend strict TypeScript check + production bundle
 cd ../frontend
 npx tsc -b && npm run build
+
+# Mobile app strict TypeScript check (native iOS/Android simulator builds require Xcode/CocoaPods & Android SDK)
+cd ../mobile
+npx tsc --noEmit
 ```
 
 ---
