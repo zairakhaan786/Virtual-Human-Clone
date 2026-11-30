@@ -17,10 +17,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.core.rate_limit import get_limiter
 from app.core.security import (
+    constant_time_compare,
     create_access_token,
     generate_refresh_token,
+    get_current_token_payload,
     get_current_user,
     hash_password,
+    revoke_access_token,
+    revoke_all_user_access_tokens,
     rotate_refresh_token,
     verify_password,
 )
@@ -28,6 +32,8 @@ from app.db.base import get_db
 from app.models.user import AuthProvider, OtpCode, RefreshToken, User
 from app.modules.auth.schemas import (
     AppleCallbackRequest,
+    ConsentOut,
+    ConsentUpdate,
     GoogleCallbackRequest,
     LoginRequest,
     MfaEnableRequest,
@@ -42,8 +48,10 @@ from app.modules.auth.schemas import (
     UserOut,
 )
 from app.services.audit import audit
+from app.services.cache import cache_delete_pattern
+from app.services.rag_index import delete_user_index, index_user_context
 from app.services.sms import generate_otp, send_sms
-from app.services.rag_index import index_user_context
+from app.services.storage import delete_user_namespace
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 limiter = get_limiter()
@@ -191,14 +199,21 @@ async def otp_verify(payload: OtpVerifyRequest, request: Request,
         select(OtpCode)
         .where(
             OtpCode.phone == payload.phone,
-            OtpCode.code_hash == code_hash,
             OtpCode.consumed.is_(False),
             OtpCode.expires_at > datetime.utcnow(),
         )
         .order_by(OtpCode.created_at.desc())
+        .limit(1)
     )
     otp_row = result.scalar_one_or_none()
-    if not otp_row or otp_row.attempts >= settings.OTP_MAX_ATTEMPTS:
+    if not otp_row:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired code")
+    if otp_row.attempts >= settings.OTP_MAX_ATTEMPTS:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS,
+                            "Too many invalid OTP attempts; request a new code")
+    if not constant_time_compare(otp_row.code_hash, code_hash):
+        otp_row.attempts += 1
+        await db.commit()
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid or expired code")
     otp_row.consumed = True
 
@@ -374,6 +389,7 @@ async def refresh(payload: RefreshRequest, request: Request,
 
 @router.post("/logout")
 async def logout(payload: RefreshRequest, user: User = Depends(get_current_user),
+                 token_payload: dict = Depends(get_current_token_payload),
                  db: AsyncSession = Depends(get_db)):
     token_hash = hashlib.sha256(payload.refresh_token.encode()).hexdigest()
     await db.execute(
@@ -381,6 +397,8 @@ async def logout(payload: RefreshRequest, user: User = Depends(get_current_user)
             RefreshToken.token_hash == token_hash, RefreshToken.user_id == user.id
         )
     )
+    await db.commit()
+    await revoke_access_token(token_payload.get("jti"))
     await audit(db, action="logout", resource="user", user_id=user.id)
     return {"detail": "Logged out"}
 
@@ -390,17 +408,33 @@ async def me(user: User = Depends(get_current_user)):
     return user
 
 
+@router.get("/me/consent", response_model=ConsentOut)
+async def get_consent(user: User = Depends(get_current_user)):
+    return ConsentOut(consent_given=user.consent_given, consent_date=user.consent_date)
+
+
+@router.patch("/me/consent", response_model=ConsentOut)
+async def update_consent(payload: ConsentUpdate, user: User = Depends(get_current_user),
+                         db: AsyncSession = Depends(get_db)):
+    user.consent_given = payload.consent_given
+    user.consent_date = datetime.utcnow()
+    await db.commit()
+    await audit(db, action="consent_updated", resource="user", user_id=user.id,
+                details={"consent_given": payload.consent_given})
+    return ConsentOut(consent_given=user.consent_given, consent_date=user.consent_date)
+
+
 @router.delete("/me")
 async def delete_account(user: User = Depends(get_current_user),
                          db: AsyncSession = Depends(get_db)):
-    """GDPR Article 17 right to erasure: completely deletes user content & account."""
-    import os
-    import shutil
-    from app.services.gdpr import erase_user_content, user_upload_dir
+    """GDPR Article 17 right to erasure: deletes user content, files, vector index, cache, and account."""
+    from app.services.gdpr import erase_user_content
 
-    user_dir = user_upload_dir(settings.UPLOAD_DIR, user.id)
-    if os.path.exists(user_dir):
-        shutil.rmtree(user_dir, ignore_errors=True)
+    delete_user_namespace("medical", user.id)
+    delete_user_namespace("faces", user.id)
+    delete_user_index(user.id)
+    await cache_delete_pattern(f"vhc:{user.id}:*")
+    await revoke_all_user_access_tokens(user.id)
 
     await erase_user_content(db, user.id)
     await db.delete(user)
@@ -415,9 +449,10 @@ async def change_password(payload: PasswordChange, user: User = Depends(get_curr
                                                     user.hashed_password):
         raise HTTPException(status.HTTP_403_FORBIDDEN, "Current password incorrect")
     user.hashed_password = hash_password(payload.new_password)
-    # revoke all sessions on password change
+    # revoke all refresh sessions and active access tokens on password change
     await db.execute(delete(RefreshToken).where(RefreshToken.user_id == user.id))
     await db.commit()
+    await revoke_all_user_access_tokens(user.id)
     await audit(db, action="password_change", resource="user", user_id=user.id)
     return {"detail": "Password updated - all sessions revoked"}
 

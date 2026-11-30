@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
 from app.models.clone import Clone
-from app.models.fashion import FashionPreference
+from app.models.fashion import FashionPreference, WardrobeItem
 from app.models.healthcare import MedicalRecord
 from app.models.knowledge import KNOWLEDGE_MODELS
 
@@ -144,6 +144,18 @@ async def build_user_documents(db: AsyncSession, user_id) -> list[dict]:
         )
         docs.append({"id": "fashion:prefs", "text": text, "meta": {"kind": "fashion"}})
 
+    wardrobe = (
+        await db.execute(select(WardrobeItem).where(WardrobeItem.user_id == user_id))
+    ).scalars().all()
+    for item in wardrobe:
+        text = (
+            f"Wardrobe item: {item.name} ({item.category})"
+            f"{f', brand {item.brand}' if item.brand else ''}"
+            f"{f', size {item.size}' if item.size else ''}"
+            f"{f', color {item.color}' if item.color else ''}"
+        )
+        docs.append({"id": f"wardrobe:{item.id}", "text": text, "meta": {"kind": "fashion"}})
+
     return docs
 
 
@@ -199,6 +211,18 @@ async def retrieve(user_id, query: str, k: int = 5) -> list[dict]:
     except Exception as e:
         logger.error("Retrieval failed: %s", e)
         return []
+
+
+def delete_user_index(user_id) -> None:
+    """Remove a user's Chroma vector collection on GDPR account erasure."""
+    client = _get_client()
+    if client is None:
+        return
+    name = f"user_{str(user_id).replace('-', '_')}"
+    try:
+        client.delete_collection(name)
+    except Exception:
+        pass
 
 
 def new_collection_name() -> str:

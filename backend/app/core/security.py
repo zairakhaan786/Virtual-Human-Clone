@@ -3,8 +3,8 @@ refresh token generation, RBAC dependencies."""
 import hashlib
 import hmac
 import secrets
+import time
 import uuid
-from datetime import datetime, timedelta
 
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import settings
 from app.db.base import get_db
 from app.models.user import RefreshToken, User, UserRole
+from app.services.cache import cache_get, cache_set
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 bearer_scheme = HTTPBearer(auto_error=False)
@@ -38,15 +39,34 @@ def verify_password(plain: str, hashed: str | None) -> bool:
 
 
 def create_access_token(user_id: uuid.UUID, role: str) -> str:
+    now = int(time.time())
     payload = {
         "sub": str(user_id),
         "role": role,
         "type": "access",
-        "exp": datetime.utcnow() + timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES),
-        "iat": datetime.utcnow(),
+        "exp": now + settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
+        "iat": now,
         "jti": secrets.token_hex(8),
     }
     return jwt.encode(payload, settings.SECRET_KEY, algorithm=settings.JWT_ALGORITHM)
+
+
+async def revoke_access_token(jti: str | None, ttl_seconds: int | None = None) -> None:
+    if not jti:
+        return
+    await cache_set(
+        f"vhc:revoked_jti:{jti}",
+        True,
+        ttl=ttl_seconds or (settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60 + 60),
+    )
+
+
+async def revoke_all_user_access_tokens(user_id: uuid.UUID) -> None:
+    await cache_set(
+        f"vhc:revoked_user_before:{user_id}",
+        int(time.time()),
+        ttl=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60 + 60,
+    )
 
 
 def decode_access_token(token: str) -> dict:
@@ -74,13 +94,29 @@ async def rotate_refresh_token(db: AsyncSession, old_hash: str, new_hash: str) -
         row.is_revoked = True
 
 
-async def get_current_user(
+async def get_current_token_payload(
     credentials: HTTPAuthorizationCredentials | None = Depends(bearer_scheme),
-    db: AsyncSession = Depends(get_db),
-) -> User:
+) -> dict:
     if credentials is None:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Not authenticated")
     payload = decode_access_token(credentials.credentials)
+    jti = payload.get("jti")
+    if jti and await cache_get(f"vhc:revoked_jti:{jti}"):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Token revoked")
+    user_id = payload.get("sub")
+    if user_id:
+        revoked_before = await cache_get(f"vhc:revoked_user_before:{user_id}")
+        if revoked_before is not None:
+            iat = payload.get("iat")
+            if isinstance(iat, (int, float)) and int(iat) <= int(revoked_before):
+                raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Session invalidated")
+    return payload
+
+
+async def get_current_user(
+    payload: dict = Depends(get_current_token_payload),
+    db: AsyncSession = Depends(get_db),
+) -> User:
     user_id = payload.get("sub")
     if not user_id:
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Invalid token payload")

@@ -95,3 +95,12 @@ class SessionOut(BaseModel):
     ip_address: str | None
     created_at: datetime
     expires_at: datetime
+
+
+class ConsentUpdate(BaseModel):
+    consent_given: bool
+
+
+class ConsentOut(BaseModel):
+    consent_given: bool
+    consent_date: datetime | None

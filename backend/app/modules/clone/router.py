@@ -90,21 +90,16 @@ async def size_recommendation(user: User = Depends(get_current_user),
 async def upload_face_photo(file: UploadFile, user: User = Depends(get_current_user),
                             db: AsyncSession = Depends(get_db)):
     """Optional face profile photo for the avatar. Encrypted at rest."""
-    from app.core.encryption import encrypt_bytes
     from app.modules.healthcare.storage import validate_upload
+    from app.services.storage import delete_encrypted_blob, save_encrypted_blob
 
     validate_upload(file, allowed_prefixes=("image/",))
     content = await file.read()
-    import os
-
-    upload_dir = os.path.join(os.environ.get("VHC_UPLOAD_DIR",
-                                              "./data/uploads"), "faces", str(user.id))
-    os.makedirs(upload_dir, exist_ok=True)
-    path = os.path.join(upload_dir, "face.bin")
-    with open(path, "wb") as fh:
-        fh.write(encrypt_bytes(content))
+    ref = save_encrypted_blob(content, namespace="faces", user_id=user.id, ext=".enc")
 
     clone = await get_or_create_clone(db, user.id)
-    clone.face_photo_path = path
+    if clone.face_photo_path:
+        delete_encrypted_blob(clone.face_photo_path)
+    clone.face_photo_path = ref
     await db.commit()
     return {"detail": "Face photo uploaded"}

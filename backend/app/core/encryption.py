@@ -41,5 +41,15 @@ def generate_key() -> str:
     return Fernet.generate_key().decode()
 
 
-if not settings.ENCRYPTION_KEY and settings.ENV == "production":
+def validate_production_secrets() -> None:
+    """Fail fast in production when signing or encryption secrets are weak/missing."""
+    if not settings.is_production:
+        return
+    if not settings.ENCRYPTION_KEY:
+        raise RuntimeError("ENCRYPTION_KEY must be set in production")
+    if settings.SECRET_KEY == "change-me-in-production" or len(settings.SECRET_KEY) < 24:
+        raise RuntimeError("A strong SECRET_KEY (>= 24 chars) must be set in production")
+
+
+if not settings.ENCRYPTION_KEY and settings.is_production:
     raise RuntimeError("ENCRYPTION_KEY must be set in production")

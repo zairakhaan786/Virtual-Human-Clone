@@ -57,10 +57,15 @@ class Settings(BaseSettings):
     OTP_EXPIRE_SECONDS: int = 300
     OTP_MAX_ATTEMPTS: int = 5
 
-    # Uploads / encryption
+    # Uploads / encryption / optional S3-compatible object storage
     UPLOAD_DIR: str = "./data/uploads"
     MAX_UPLOAD_SIZE_MB: int = 25
     ENCRYPTION_KEY: Optional[str] = None  # Fernet key; generated if absent
+    S3_BUCKET: Optional[str] = None
+    S3_ENDPOINT_URL: Optional[str] = None
+    S3_REGION: str = "us-east-1"
+    S3_ACCESS_KEY_ID: Optional[str] = None
+    S3_SECRET_ACCESS_KEY: Optional[str] = None
 
     # Rate limiting
     RATE_LIMIT_DEFAULT: str = "120/minute"
@@ -71,6 +76,10 @@ class Settings(BaseSettings):
 
     LOG_LEVEL: str = "INFO"
     SENTRY_DSN: Optional[str] = None
+
+    @property
+    def is_production(self) -> bool:
+        return self.ENV.lower() in ("production", "prod")
 
     @property
     def cors_origins(self) -> list[str]:
