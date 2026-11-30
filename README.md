@@ -1,257 +1,132 @@
-# 🌍 Virtual Human Clone  
-### AI Powered Global Fashion Intelligence Platform  
+# Virtual Human Clone — AI-Powered Digital Human & Fashion-Health Intelligence Platform
+
+> **One Person → One Digital Clone.**
+>
+> A full-stack digital twin platform combining anthropometric body profiling, 3D avatar visualization, MediaPipe camera body scanning, multi-currency fashion intelligence & virtual try-on, encrypted healthcare document parsing & anatomical visualization, personal knowledge tracking, and a RAG-backed AI assistant.
 
 ---
 
-## 🚀 Overview  
+## Implemented Modules & Capabilities
 
-Virtual Human Clone is an AI-powered web application that creates a **digital version of a user** to provide **personalized fashion recommendations** based on body type, budget, and preferences.  
-
-This platform aims to solve real-world problems in online shopping like **wrong size selection, lack of personalization, and budget mismatch**.
-
----
-
-## 🎯 Vision  
-
-- Replace traditional trial rooms with **AI-based virtual try-on**
-- Build a **global fashion intelligence system**
-- Deliver **smart, data-driven styling recommendations**
-
----
-
-## ❗ Problem Statement  
-
-- No personalization in online shopping  
-- Users don’t know what suits their body  
-- High return rates due to wrong size  
-- Budget mismatch while shopping  
+| Module | What is implemented |
+|---|---|
+| **Auth & Security** | Email + password signup/login, JWT + rotating refresh tokens, TOTP MFA (QR setup, verify, disable), session list & revocation, password change, GDPR consent gate, full JSON export (sensitive secrets stripped), account erasure (`DELETE /api/v1/auth/me`), audit log. Google OAuth, Apple Sign-In, and Twilio SMS OTP activate when configured via environment variables (console OTP logging in dev). |
+| **Digital Human Clone** | Personal profile, 20+ body measurements, derived BMI & body type classification, completeness score, immutable measurement history snapshots, optional encrypted face photo upload (`POST /api/v1/clone/face-photo`), interactive Three.js 3D avatar, LiDAR/camera-ready schema (`scan_data`). |
+| **Body Scan** | Front + side camera capture with MediaPipe PoseLandmarker, multi-frame median landmark robustness, height calibration, elliptical circumference math, per-measurement confidence scores (`backend/app/modules/scan/engine.py`). |
+| **Fashion Intelligence** | Style DNA preferences, personal wardrobe CRUD, deterministic + weather-aware outfit engine (Open-Meteo), rule matching against `backend/data/fashion_rules.json` (1,019 rules), **multi-currency conversion** (`INR`, `USD`, `EUR`, `GBP`, `CAD` via `open.er-api.com` with cached fallback), **brand comparison** across Zara, H&M, Myntra, Ajio, FabIndia, Uniqlo, Mango, Amazon Fashion, **ML affordability predictor** (Random Forest + XGBoost/GradientBoosting + Logistic Regression ensemble), **retail analytics** over wardrobe + rules, and **3D Virtual Try-On** ease simulation. |
+| **Healthcare Vault** | Fernet-encrypted medical file uploads (blood/lab reports, X-ray, MRI, CT, ultrasound, prescription, ECG, vaccination), deterministic lab-value extraction with normal/high/low flags, technical image metrics (`width`, `height`, `contrast`, grayscale check), interactive `BodyMap` anatomical highlighting, inline brightness/contrast/zoom image viewer, lab trend tracking, and explicit clinical safety disclaimers (AI summaries never invent diagnoses). |
+| **Personal Knowledge** | Allergies, medications, conditions, fitness goals, nutrition logs, and sleep logs with 7-day trend summaries (`/api/v1/knowledge/summary`, cached). |
+| **AI Assistant (RAG)** | SSE streaming chat backed by ChromaDB vector retrieval + structured clone, fashion preference, wardrobe, knowledge, and medical context injection, persisted conversation history, and intent-aware offline fallback (`backend/data/training_intents.json`) when `OPENAI_API_KEY` is unset. |
+| **Timeline & Dashboard** | Versioned timeline events with field-level diffs and a unified overview dashboard (`/api/v1/dashboard/`). |
 
 ---
 
-## 💡 Solution  
+## Architecture
 
-- Create a **Virtual Human Clone**
-- Analyze:
-  - Body type  
-  - Skin tone  
-  - Budget  
-- Provide:
-  - Smart outfit recommendations  
-  - Brand comparisons  
-  - Real-time price conversion  
-
----
-
-## 🧠 Core Idea  
-
-> “A digital human clone that acts as your personal AI stylist.”
-
----
-
-## 🛠️ Features  
-
-### 👤 User Module  
-- Signup / Login (JWT Authentication)  
-- Profile setup (height, weight, gender, budget, country)  
-
-### 📸 Virtual Clone & Body Scanning
-- Image upload / scan  
-- AI-based:
-  - Body shape detection  
-  - Skin tone analysis  
-  - Size prediction  
-
-### 👗 Smart Recommendations  
-- Based on:
-  - Body type  
-  - Budget  
-  - Trends  
-- Categories:
-  - Casual  
-  - Formal  
-  - Party  
-  - Seasonal  
-
-### 💰 Multi-Currency System (GLOBAL FEATURE) 🌍  
-- Auto-detect user country  
-- Convert prices into:
-  - INR 🇮🇳  
-  - USD 🇺🇸  
-  - EUR 🇪🇺  
-  - CAD 🇨🇦  
-- Uses real-time exchange APIs
-
-### 🛍️ Brand Comparison Engine  
-Compare platforms like:  
-- Zara  
-- Myntra  
-- H&M  
-- Amazon Fashion  
-
-Includes:
-- Price comparison  
-- Popularity & Quality Rating  
-
-### 📊 Retail Analytics Dashboard  
-- Trending brands  
-- User buying patterns  
-- Budget segmentation (Low / Medium / Luxury)
-
-### 🔐 Smart User Tracking (Security Feature)
-- Tracks user preferences and purchase history
-- Improves recommendations over time
-- Helps in fraud detection
-
----
-
-## ⚙️ Tech Stack  
-
-### Frontend  
-- React (Vite)  
-- Tailwind CSS  
-
-### Backend  
-- Node.js  
-- Express.js  
-
-### Database  
-- MongoDB  
-
-### AI/ML  
-- Python  
-- TensorFlow / OpenCV  
-
-### APIs  
-- Currency Exchange API  
-- Image Processing APIs  
-
----
-
-## 🔥 Unique Selling Points  
-
-| Feature | Virtual Human Clone | Traditional Platforms (Zara, Myntra) |
-|--------|-------------------|----------------------|
-| Personalization | ✅ High | ❌ Low |
-| Virtual Clone | ✅ Yes | ❌ No |
-| Budget Intelligence | ✅ Yes | ❌ No |
-| Multi-Currency | ✅ Yes | ⚠️ Limited |
-| AI Styling | ✅ Yes | ❌ No |
-
----
-
-## 🎯 Execution Status  
-
-- ✅ User Authentication  
-- ✅ Profile System  
-- ✅ Recommendation Engine  
-- ✅ Currency Conversion  
-- 🚧 AI Model (In Progress - Phase 2)  
-- 🚧 Virtual Try-On (Future)  
-
----
-
-## 🌐 Deployment  
-
-- Frontend: [Vercel](https://vercel.com/)  
-- Backend: [Render](https://render.com/)  
-
----
-
-## 📌 Future Scope  
-
-- 📱 Mobile Application (Android + iOS)  
-- 🧥 AR Camera-based Virtual Try-On  
-- 🎙️ Voice-Based AI Stylist ("Suggest me an outfit under ₹3000")  
-
----
-
-## 🧪 Real-Life Example  
-
-- **User (India 🇮🇳):**  
-  Budget → ₹2000  
-  → System suggests Myntra/Zara items in INR  
-
-- **User (USA 🇺🇸):**  
-  Budget → $50  
-  → Same system converts and shows items in USD  
-
-👉 *Works like a personal stylist + shopping assistant combined!*
-
----
-
-## 📅 Project Timeline  
-
-- Idea Started: **2022**  
-- Implementation Started: **December 2024**  
-- Current Phase: **Web App Development**  
-
----
-
-## 👨‍💻 Author  
-
-**Zaira Khan**  
-
----
-
-## ⭐ Final Thought  
-
-This project is not just an application — it is a step toward the future of **AI-driven personalized shopping**.
-
----
-
-## 🏗️ System Architecture
-
-### Complete Project Structure (Phase 1 & Phase 2)
 ```text
-virtual-human-clone/
-│
-├── frontend/                     # Web Interface (React.js)
-├── mobile-app/                   # Mobile App (Flutter)
-├── api-gateway/                  # Central Backend API (FastAPI)
-├── ai-engines/                   # AI Models
-│   ├── body-scan-engine/         # MediaPipe & TensorFlow
-│   ├── fashion-recommender/      # CF + CB + Deep Learning
-│   └── affordability-predictor/  # Random Forest / XGBoost
-├── ar-virtual-tryon/             # AR 3D Overlay Engine
-├── analytics/                    # Retail Intelligence Dashboard
-├── database/                     # MongoDB + Redis Storage
-├── hardware-iot/                 # AI Smart Mirror integration
-├── security/                     # Fraud Detection
-├── deployment/                   # Docker & Cloud config
-├── tests/                        # Comprehensive Testing Suite
-└── docs/                         # Architecture & features
+frontend/   React 18 + TypeScript + Vite + Tailwind CSS + Framer Motion
+            Three.js 3D Avatar + Recharts Analytics + Interactive BodyMap
+            Global CurrencyContext (INR / USD / EUR / GBP / CAD)
+backend/    FastAPI (async) + SQLAlchemy 2.0 + Alembic
+            PostgreSQL (prod) or SQLite aiosqlite (local dev/tests)
+            Redis cache/rate-limit (with in-memory fallback)
+            ChromaDB vector index + Fernet encrypted upload storage
+            scikit-learn + XGBoost affordability ensemble + MediaPipe scan math
+deployment/ Dockerfiles (backend + nginx frontend), docker-compose, nginx.conf
+render.yaml Render Web Service + managed Postgres blueprint
+vercel.json Vercel SPA build + rewrite config
 ```
 
-### High-Level AI Data Flow
-```text
-  ┌──────────────┐    ┌──────────────┐    ┌──────────────────────┐
-  │   Frontend   │    │   Mobile App │    │  AI Smart Mirror     │
-  │  (React.js)  │    │  (Flutter)   │    │  (Hardware/IoT)      │
-  └──────┬───────┘    └──────┬───────┘    └──────────┬───────────┘
-         │                   │                        │
-         └───────────────────┴────────────────────────┘
-                             │
-                    ┌────────▼────────┐
-                    │   API Gateway   │
-                    │   (FastAPI)     │
-                    └────────┬────────┘
-                             │
-        ┌────────────────────┼────────────────────────┐
-        │                    │                        │
-   ┌────▼────────┐   ┌──────▼──────┐   ┌────────────▼──────────┐
-   │ Body Scan   │   │  Fashion    │   │  Affordability        │
-   │ AI Engine   │   │  Recommender│   │  Prediction Model     │
-   │(MediaPipe + │   │(CF + CB + DL│   │  (RF + XGB + LR)      │
-   │ TensorFlow) │   │  Ensemble)  │   │                       │
-   └─────────────┘   └─────────────┘   └───────────────────────┘
-                                                                       
-   ┌─────────────────┐   ┌───────────┐   ┌──────────────────────┐
-   │ Virtual Try-On  │   │ Behavior  │   │ Retail Intelligence  │
-   │ (AR/3D Overlay) │   │ Analysis  │   │ Dashboard            │
-   └─────────────────┘   └───────────┘   └──────────────────────┘
-                                                                       
-                    ┌────────────────────┐
-                    │  MongoDB Database  │
-                    │  + Redis Cache     │
-                    └────────────────────┘
+---
+
+## Quick Start (Local Development)
+
+### 1. Backend
+
+```bash
+cd backend
+python3.11 -m venv venv
+source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env
 ```
+
+For quick local development without Docker/Postgres, run with SQLite:
+
+```bash
+DATABASE_URL="sqlite+aiosqlite:///./data/vhc_dev.db" uvicorn app.main:app --reload --port 8000
+# OpenAPI docs: http://localhost:8000/docs
+```
+
+Or start PostgreSQL, Redis, and ChromaDB with Docker Compose:
+
+```bash
+cd deployment && docker compose up -d postgres redis chroma
+cd ../backend && uvicorn app.main:app --reload --port 8000
+```
+
+### 2. Frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+# App: http://localhost:5173
+```
+
+---
+
+## Key Environment Variables (`backend/.env`)
+
+| Variable | Purpose | Default / Notes |
+|---|---|---|
+| `ENV` | `development` \| `production` | `development` (`create_all` runs only outside prod) |
+| `DEBUG` | Enables `/docs` | `true` (set `false` in prod) |
+| `SECRET_KEY` | JWT signing key | Must be strong random value in prod |
+| `ENCRYPTION_KEY` | Fernet key for medical files | Required in prod |
+| `DATABASE_URL` | Async DB connection string | `postgresql+asyncpg://...` or `sqlite+aiosqlite:///...` |
+| `REDIS_URL` | Redis cache & rate limits | Optional in dev (falls back to memory) |
+| `CHROMA_HOST` / `CHROMA_PORT` | ChromaDB vector store | Optional (graceful fallback if unreachable) |
+| `OPENAI_API_KEY` | Enables LLM chat & vision explanations | Optional (deterministic fallbacks active when unset) |
+| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` / `GOOGLE_REDIRECT_URI` | Google OAuth | Redirect URI defaults to `http://localhost:5173/auth/callback` |
+| `SMS_PROVIDER` / `TWILIO_*` | Phone OTP delivery | `console` logs OTPs in dev; `twilio` for SMS |
+
+---
+
+## Key API Endpoints (`/api/v1`)
+
+- **Auth**: `POST /auth/register`, `POST /auth/login`, `POST /auth/refresh`, `POST /auth/logout`, `GET /auth/me`, `DELETE /auth/me`, `PATCH /auth/me/password`, `POST /auth/me/mfa/setup|verify`, `DELETE /auth/me/mfa`, `GET /auth/sessions`, `DELETE /auth/sessions/{id}`, `GET /auth/export`, `POST /auth/reindex`, `GET /auth/google`, `POST /auth/google/callback`
+- **Clone & Scan**: `GET/PATCH /clone/`, `GET /clone/measurements/history`, `GET /clone/size-recommendation`, `POST /clone/face-photo`, `POST /scan/process`, `POST /scan/process-image`
+- **Fashion Intelligence**: `GET/PUT /fashion/preferences`, `GET/POST /fashion/wardrobe`, `DELETE /fashion/wardrobe/{id}`, `GET /fashion/sizes`, `POST /fashion/outfit-recommendation`, `POST /fashion/styling-consultation`, `GET /fashion/currency/rates`, `GET /fashion/currency/convert`, `GET /fashion/brands/compare`, `POST /fashion/affordability`, `GET /fashion/analytics`, `POST /fashion/try-on`
+- **Healthcare**: `POST /healthcare/records`, `GET /healthcare/records`, `GET /healthcare/records/{id}`, `GET /healthcare/records/{id}/file`, `DELETE /healthcare/records/{id}`, `GET /healthcare/trends/{metric}`
+- **Knowledge, Assistant, Timeline, Dashboard**: `/knowledge/{allergies,medications,conditions,fitness-goals,nutrition,sleep}`, `GET /knowledge/summary`, `POST /assistant/chat` (SSE), `GET /assistant/conversations`, `GET /assistant/conversations/{id}/messages`, `GET /timeline/`, `GET /dashboard/`
+
+---
+
+## Testing & Verification
+
+```bash
+# Backend lint + unit & integration tests
+cd backend
+./venv/bin/ruff check app tests
+./venv/bin/pytest -v
+
+# Frontend strict TypeScript check + production bundle
+cd ../frontend
+npx tsc -b && npm run build
+```
+
+---
+
+## Deployment
+
+- **Docker Compose**: `cd deployment && POSTGRES_PASSWORD=strong-password docker compose up -d --build` (serves nginx SPA on port `8080`, proxying `/api/` and `/assistant/` to FastAPI on `8000`).
+- **Render (Backend)**: Blueprint in `render.yaml` (`alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port $PORT`).
+- **Vercel (Frontend)**: Configured via `vercel.json` and `frontend/vercel.json` (`frontend/dist` with SPA rewrites).
+
+---
+
+## Screenshots
+
+- Original design references: `screenshots/dashboard.png`, `screenshots/mirror.png`, `screenshots/recommendations.png`
+- Verified application UI screenshots: `screenshots/v2-landing.png`, `screenshots/v2-dashboard.png`, `screenshots/v2-clone.png`, `screenshots/v2-fashion-brands.png`, `screenshots/v2-fashion-tryon.png`, `screenshots/v2-healthcare.png`, `screenshots/v2-assistant.png`, `screenshots/v2-settings.png`
