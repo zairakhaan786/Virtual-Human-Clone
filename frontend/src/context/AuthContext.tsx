@@ -18,7 +18,8 @@ interface AuthState {
   handleGoogleCallback: (code: string) => Promise<void>;
   sendOtp: (phone: string) => Promise<void>;
   verifyOtp: (phone: string, code: string) => Promise<void>;
-  logout: () => void;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<void>;
 }
 
 export interface RegisterPayload {
@@ -35,15 +36,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const refreshUser = useCallback(async () => {
+    const me = await api.get<User>("/auth/me");
+    setUser(me.data);
+  }, []);
+
   useEffect(() => {
-    if (!tokenStore.access) {
+    if (!tokenStore.access && !tokenStore.refresh) {
       setLoading(false);
       return;
     }
     api
       .get<User>("/auth/me")
       .then((res) => setUser(res.data))
-      .catch(() => tokenStore.clear())
+      .catch(() => {
+        tokenStore.clear();
+        setUser(null);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -91,16 +100,50 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(me.data);
   }, []);
 
-  const logout = useCallback(() => {
+  const logout = useCallback(async () => {
+    const access = tokenStore.access;
     const refresh = tokenStore.refresh;
-    if (refresh) api.post("/auth/logout", { refresh_token: refresh }).catch(() => {});
-    tokenStore.clear();
-    setUser(null);
+    try {
+      if (refresh && access) {
+        await api.post(
+          "/auth/logout",
+          { refresh_token: refresh },
+          { headers: { Authorization: `Bearer ${access}` } }
+        );
+      }
+    } catch {
+      // ensure local tokens are always cleared even if session already expired
+    } finally {
+      tokenStore.clear();
+      setUser(null);
+    }
   }, []);
 
   const value = useMemo(
-    () => ({ user, loading, login, register, loginWithGoogle, handleGoogleCallback, sendOtp, verifyOtp, logout }),
-    [user, loading, login, register, loginWithGoogle, handleGoogleCallback, sendOtp, verifyOtp, logout]
+    () => ({
+      user,
+      loading,
+      login,
+      register,
+      loginWithGoogle,
+      handleGoogleCallback,
+      sendOtp,
+      verifyOtp,
+      logout,
+      refreshUser,
+    }),
+    [
+      user,
+      loading,
+      login,
+      register,
+      loginWithGoogle,
+      handleGoogleCallback,
+      sendOtp,
+      verifyOtp,
+      logout,
+      refreshUser,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

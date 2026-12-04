@@ -33,7 +33,7 @@ interface MfaSetupData {
 }
 
 export default function SettingsPage() {
-  const { user, logout } = useAuth();
+  const { user, logout, refreshUser } = useAuth();
   const navigate = useNavigate();
 
   // Sessions
@@ -100,10 +100,11 @@ export default function SettingsPage() {
         current_password: currentPassword,
         new_password: newPassword,
       });
-      toast.success("Password updated and all other sessions revoked");
+      toast.success("Password updated — please sign in again");
       setCurrentPassword("");
       setNewPassword("");
-      await loadSessions();
+      await logout();
+      navigate("/login", { replace: true });
     } catch (err) {
       toast.error(errMessage(err, "Password update failed"));
     } finally {
@@ -132,6 +133,7 @@ export default function SettingsPage() {
       setMfaEnabled(true);
       setMfaSetup(null);
       setMfaCode("");
+      await refreshUser();
       toast.success("Two-factor authentication enabled");
     } catch (err) {
       toast.error(errMessage(err, "Invalid authenticator code"));
@@ -147,6 +149,7 @@ export default function SettingsPage() {
       await api.delete("/auth/me/mfa", { params: { code: disableCode.trim() } });
       setMfaEnabled(false);
       setDisableCode("");
+      await refreshUser();
       toast.success("Two-factor authentication disabled");
     } catch (err) {
       toast.error(errMessage(err, "Invalid code"));
@@ -191,7 +194,7 @@ export default function SettingsPage() {
     try {
       await api.delete("/auth/me");
       toast.success("Account and personal data erased");
-      logout();
+      await logout();
       navigate("/login", { replace: true });
     } catch (err) {
       toast.error(errMessage(err, "Account erasure failed"));
