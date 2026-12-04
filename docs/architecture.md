@@ -36,3 +36,13 @@
 - **`cache.py`** — Redis when reachable, in-memory TTL store otherwise.
 - **`sms.py`** — OTP delivery abstraction (`console` or `twilio` with `ImportError` fallback).
 - **`gdpr.py`** — full account export (with `hashed_password` & `mfa_secret` stripped) and GDPR Article 17 erasure.
+
+## VHC Health (planned extension)
+
+The healthcare digital-twin direction builds on the modules above without replacing
+them: new `health_twin`, `clinical`, `sharing`, `imaging` and `devices` modules reuse
+`auth` (incl. the existing `healthcare_provider` role), `clone`, `healthcare`,
+`timeline` and `assistant`. These modules are **not implemented yet**. See
+[`vhc-health/ARCHITECTURE.md`](vhc-health/ARCHITECTURE.md) for the proposed design and
+[`vhc-health/CAPABILITY_ASSESSMENT.md`](vhc-health/CAPABILITY_ASSESSMENT.md) for the
+current-state audit.

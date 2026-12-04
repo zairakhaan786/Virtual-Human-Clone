@@ -21,6 +21,20 @@
 
 ---
 
+## VHC HEALTH — Your Body. Your Digital Twin. (Vision & Roadmap)
+
+Virtual Human Clone is evolving into an **AI-powered human digital twin platform**. The healthcare product, **VHC Health**, will make the person's digital human the centre of their medical experience: layered 3D anatomy (skeleton, muscles, organs, nervous system) personalised to their measurements, medical records and imaging linked to body structures, a strict provenance model that separates *extracted data*, *AI explanations*, *suspected findings* and *clinician-confirmed findings*, patient-controlled sharing with doctors, a clinician/hospital portal, and future VHC Health Scanner hardware.
+
+| Status | Scope |
+|---|---|
+| **Implemented today** | Everything in the table above, including the encrypted Healthcare Vault, 2D BodyMap, parametric 3D avatar, lab trends and RAG assistant. |
+| **Planned (not yet built)** | Layered 3D anatomy, structure-linked findings with provenance levels, sharing & access grants, clinician portal, DICOM parsing/viewer, scan comparison, FHIR/PACS integration, wearables, scanner pilot. |
+| **Long-term research (not promised)** | Patient-specific physiological simulation, neuron-level or connectome brain modelling, real-time brain activity. |
+
+The platform never invents diagnoses or findings and does not claim HIPAA/GDPR/DPDP certification. Details: [`docs/vhc-health/`](docs/vhc-health/README.md) — [Vision](docs/vhc-health/VISION.md) · [Capability assessment](docs/vhc-health/CAPABILITY_ASSESSMENT.md) · [Target architecture](docs/vhc-health/ARCHITECTURE.md) · [Roadmap](docs/vhc-health/ROADMAP.md).
+
+---
+
 ## Architecture
 
 ```text
@@ -38,6 +52,7 @@ deployment/ Dockerfiles (backend + nginx frontend), docker-compose, nginx.conf
 render.yaml Render Web Service + managed Postgres blueprint
 vercel.json Vercel SPA build + rewrite config
 docs/       Architecture & security audit documentation (`docs/security-audit.md`)
+            VHC Health vision, capability assessment, target architecture & roadmap (`docs/vhc-health/`)
 ```
 
 ---
